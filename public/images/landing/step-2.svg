@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="400" height="250" viewBox="0 0 400 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="400" height="250" rx="8" fill="#F8FAFC"/>
+  
+  <!-- Data Preview -->
+  <g transform="translate(20, 20)">
+    <rect width="360" height="120" rx="8" fill="white" stroke="#E2E8F0" stroke-width="2"/>
+    
+    <!-- Table Header -->
+    <rect x="0" y="0" width="360" height="30" rx="8" fill="#F1F5F9"/>
+    <text x="20" y="20" font-family="system-ui" font-size="12" fill="#64748B">Feature</text>
+    <text x="120" y="20" font-family="system-ui" font-size="12" fill="#64748B">Type</text>
+    <text x="220" y="20" font-family="system-ui" font-size="12" fill="#64748B">Missing</text>
+    <text x="300" y="20" font-family="system-ui" font-size="12" fill="#64748B">Action</text>
+    
+    <!-- Table Rows -->
+    <line x1="0" y1="30" x2="360" y2="30" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="20" y="50" font-family="system-ui" font-size="12" fill="#1E293B">Age</text>
+    <text x="120" y="50" font-family="system-ui" font-size="12" fill="#1E293B">Numeric</text>
+    <text x="220" y="50" font-family="system-ui" font-size="12" fill="#EF4444">5%</text>
+    <rect x="300" y="40" width="40" height="16" rx="4" fill="#60A5FA"/>
+    
+    <line x1="0" y1="60" x2="360" y2="60" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="20" y="80" font-family="system-ui" font-size="12" fill="#1E293B">Gender</text>
+    <text x="120" y="80" font-family="system-ui" font-size="12" fill="#1E293B">Categorical</text>
+    <text x="220" y="80" font-family="system-ui" font-size="12" fill="#22C55E">0%</text>
+    <rect x="300" y="70" width="40" height="16" rx="4" fill="#60A5FA"/>
+    
+    <line x1="0" y1="90" x2="360" y2="90" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="20" y="110" font-family="system-ui" font-size="12" fill="#1E293B">Income</text>
+    <text x="120" y="110" font-family="system-ui" font-size="12" fill="#1E293B">Numeric</text>
+    <text x="220" y="110" font-family="system-ui" font-size="12" fill="#EF4444">2%</text>
+    <rect x="300" y="100" width="40" height="16" rx="4" fill="#60A5FA"/>
+  </g>
+  
+  <!-- Action Buttons -->
+  <g transform="translate(20, 160)">
+    <rect width="360" height="70" rx="8" fill="white" stroke="#E2E8F0" stroke-width="2"/>
+    
+    <!-- Buttons -->
+    <rect x="20" y="15" width="100" height="40" rx="8" fill="#60A5FA" opacity="0.1"/>
+    <text x="70" y="38" font-family="system-ui" font-size="12" fill="#1E293B" text-anchor="middle">Handle Missing</text>
+    
+    <rect x="140" y="15" width="100" height="40" rx="8" fill="#818CF8" opacity="0.1"/>
+    <text x="190" y="38" font-family="system-ui" font-size="12" fill="#1E293B" text-anchor="middle">Scale Features</text>
+    
+    <rect x="260" y="15" width="80" height="40" rx="8" fill="#A78BFA" opacity="0.1"/>
+    <text x="300" y="38" font-family="system-ui" font-size="12" fill="#1E293B" text-anchor="middle">Encode</text>
+  </g>
+</svg> 

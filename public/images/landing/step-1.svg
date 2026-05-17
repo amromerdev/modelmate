@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="400" height="250" viewBox="0 0 400 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="400" height="250" rx="8" fill="#F8FAFC"/>
+  
+  <!-- Dataset Cards -->
+  <g transform="translate(20, 20)">
+    <!-- Card 1 -->
+    <rect width="100" height="140" rx="8" fill="white" stroke="#E2E8F0" stroke-width="2"/>
+    <rect x="10" y="10" width="80" height="60" rx="4" fill="#60A5FA" opacity="0.2"/>
+    <text x="50" y="40" font-family="system-ui" font-size="10" fill="#1E293B" text-anchor="middle">Iris Dataset</text>
+    <rect x="10" y="80" width="80" height="8" rx="2" fill="#E2E8F0"/>
+    <rect x="10" y="95" width="60" height="8" rx="2" fill="#E2E8F0"/>
+    <rect x="10" y="110" width="40" height="8" rx="2" fill="#E2E8F0"/>
+  </g>
+  
+  <g transform="translate(150, 20)">
+    <!-- Card 2 -->
+    <rect width="100" height="140" rx="8" fill="white" stroke="#60A5FA" stroke-width="2"/>
+    <rect x="10" y="10" width="80" height="60" rx="4" fill="#60A5FA" opacity="0.2"/>
+    <text x="50" y="40" font-family="system-ui" font-size="10" fill="#1E293B" text-anchor="middle">Housing Data</text>
+    <rect x="10" y="80" width="80" height="8" rx="2" fill="#E2E8F0"/>
+    <rect x="10" y="95" width="60" height="8" rx="2" fill="#E2E8F0"/>
+    <rect x="10" y="110" width="40" height="8" rx="2" fill="#E2E8F0"/>
+  </g>
+  
+  <g transform="translate(280, 20)">
+    <!-- Card 3 -->
+    <rect width="100" height="140" rx="8" fill="white" stroke="#E2E8F0" stroke-width="2"/>
+    <rect x="10" y="10" width="80" height="60" rx="4" fill="#60A5FA" opacity="0.2"/>
+    <text x="50" y="40" font-family="system-ui" font-size="10" fill="#1E293B" text-anchor="middle">Titanic</text>
+    <rect x="10" y="80" width="80" height="8" rx="2" fill="#E2E8F0"/>
+    <rect x="10" y="95" width="60" height="8" rx="2" fill="#E2E8F0"/>
+    <rect x="10" y="110" width="40" height="8" rx="2" fill="#E2E8F0"/>
+  </g>
+  
+  <!-- Upload Section -->
+  <g transform="translate(20, 180)">
+    <rect width="360" height="50" rx="8" fill="white" stroke="#E2E8F0" stroke-width="2" stroke-dasharray="4"/>
+    <text x="180" y="30" font-family="system-ui" font-size="12" fill="#64748B" text-anchor="middle">Drop your dataset here or click to upload</text>
+  </g>
+</svg> 

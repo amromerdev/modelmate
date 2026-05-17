@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="500" height="300" viewBox="0 0 500 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="500" height="300" rx="8" fill="#F8FAFC"/>
+  
+  <!-- Neural Network Visualization -->
+  <g transform="translate(40, 40)">
+    <!-- Input Layer -->
+    <circle cx="40" cy="60" r="12" fill="#60A5FA"/>
+    <circle cx="40" cy="100" r="12" fill="#60A5FA"/>
+    <circle cx="40" cy="140" r="12" fill="#60A5FA"/>
+    <circle cx="40" cy="180" r="12" fill="#60A5FA"/>
+    
+    <!-- Hidden Layer 1 -->
+    <circle cx="160" cy="40" r="12" fill="#818CF8"/>
+    <circle cx="160" cy="80" r="12" fill="#818CF8"/>
+    <circle cx="160" cy="120" r="12" fill="#818CF8"/>
+    <circle cx="160" cy="160" r="12" fill="#818CF8"/>
+    <circle cx="160" cy="200" r="12" fill="#818CF8"/>
+    
+    <!-- Hidden Layer 2 -->
+    <circle cx="280" cy="60" r="12" fill="#A78BFA"/>
+    <circle cx="280" cy="100" r="12" fill="#A78BFA"/>
+    <circle cx="280" cy="140" r="12" fill="#A78BFA"/>
+    <circle cx="280" cy="180" r="12" fill="#A78BFA"/>
+    
+    <!-- Output Layer -->
+    <circle cx="400" cy="100" r="12" fill="#EC4899"/>
+    <circle cx="400" cy="140" r="12" fill="#EC4899"/>
+    
+    <!-- Connections -->
+    <g opacity="0.2">
+      <!-- Input to Hidden 1 -->
+      <path d="M52 60 L148 40" stroke="#94A3B8" stroke-width="1"/>
+      <path d="M52 60 L148 80" stroke="#94A3B8" stroke-width="1"/>
+      <path d="M52 60 L148 120" stroke="#94A3B8" stroke-width="1"/>
+      <path d="M52 100 L148 80" stroke="#94A3B8" stroke-width="1"/>
+      <path d="M52 100 L148 120" stroke="#94A3B8" stroke-width="1"/>
+      <path d="M52 140 L148 120" stroke="#94A3B8" stroke-width="1"/>
+      <path d="M52 140 L148 160" stroke="#94A3B8" stroke-width="1"/>
+      <path d="M52 180 L148 160" stroke="#94A3B8" stroke-width="1"/>
+      <path d="M52 180 L148 200" stroke="#94A3B8" stroke-width="1"/>
+      
+      <!-- Hidden 1 to Hidden 2 -->
+      <path d="M172 40 L268 60" stroke="#94A3B8" stroke-width="1"/>
+      <path d="M172 80 L268 60" stroke="#94A3B8" stroke-width="1"/>
+      <path d="M172 120 L268 100" stroke="#94A3B8" stroke-width="1"/>
+      <path d="M172 160 L268 140" stroke="#94A3B8" stroke-width="1"/>
+      <path d="M172 200 L268 180" stroke="#94A3B8" stroke-width="1"/>
+      
+      <!-- Hidden 2 to Output -->
+      <path d="M292 60 L388 100" stroke="#94A3B8" stroke-width="1"/>
+      <path d="M292 100 L388 100" stroke="#94A3B8" stroke-width="1"/>
+      <path d="M292 140 L388 140" stroke="#94A3B8" stroke-width="1"/>
+      <path d="M292 180 L388 140" stroke="#94A3B8" stroke-width="1"/>
+    </g>
+  </g>
+  
+  <!-- Training Progress -->
+  <g transform="translate(40, 240)">
+    <!-- Progress Bar -->
+    <rect width="420" height="8" rx="4" fill="#E2E8F0"/>
+    <rect width="280" height="8" rx="4" fill="#60A5FA"/>
+    
+    <!-- Stats -->
+    <g transform="translate(0, 20)">
+      <text font-family="system-ui" font-size="12" fill="#64748B">Epoch 45/100</text>
+      <text x="320" font-family="system-ui" font-size="12" fill="#64748B">Accuracy: 94.8%</text>
+    </g>
+  </g>
+</svg> 

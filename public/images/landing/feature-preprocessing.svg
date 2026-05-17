@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="500" height="300" viewBox="0 0 500 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="500" height="300" rx="8" fill="#F8FAFC"/>
+  
+  <!-- Data Flow Diagram -->
+  <g transform="translate(40, 40)">
+    <!-- Raw Data -->
+    <rect width="100" height="80" rx="8" fill="#60A5FA" opacity="0.2"/>
+    <rect x="20" y="20" width="60" height="8" rx="4" fill="#60A5FA"/>
+    <rect x="20" y="36" width="40" height="8" rx="4" fill="#60A5FA"/>
+    <rect x="20" y="52" width="50" height="8" rx="4" fill="#60A5FA"/>
+    
+    <!-- Arrow 1 -->
+    <path d="M120 40 L160 40" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow)"/>
+    
+    <!-- Cleaning -->
+    <g transform="translate(180, 0)">
+      <rect width="100" height="80" rx="8" fill="#818CF8" opacity="0.2"/>
+      <path d="M30 20 L70 60 M30 60 L70 20" stroke="#818CF8" stroke-width="2"/>
+    </g>
+    
+    <!-- Arrow 2 -->
+    <path d="M300 40 L340 40" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow)"/>
+    
+    <!-- Clean Data -->
+    <g transform="translate(360, 0)">
+      <rect width="100" height="80" rx="8" fill="#A78BFA" opacity="0.2"/>
+      <rect x="20" y="20" width="60" height="8" rx="4" fill="#A78BFA"/>
+      <rect x="20" y="36" width="40" height="8" rx="4" fill="#A78BFA"/>
+      <rect x="20" y="52" width="50" height="8" rx="4" fill="#A78BFA"/>
+    </g>
+  </g>
+  
+  <!-- Progress Bar -->
+  <rect x="40" y="160" width="420" height="20" rx="10" fill="#E2E8F0"/>
+  <rect x="40" y="160" width="280" height="20" rx="10" fill="#60A5FA"/>
+  
+  <!-- Stats -->
+  <g transform="translate(40, 220)">
+    <rect width="120" height="60" rx="8" fill="white" stroke="#E2E8F0" stroke-width="2"/>
+    <text x="20" y="30" font-family="system-ui" font-size="12" fill="#64748B">Missing Values</text>
+    <text x="20" y="45" font-family="system-ui" font-size="14" fill="#1E293B" font-weight="bold">0%</text>
+  </g>
+  
+  <g transform="translate(190, 220)">
+    <rect width="120" height="60" rx="8" fill="white" stroke="#E2E8F0" stroke-width="2"/>
+    <text x="20" y="30" font-family="system-ui" font-size="12" fill="#64748B">Outliers</text>
+    <text x="20" y="45" font-family="system-ui" font-size="14" fill="#1E293B" font-weight="bold">Removed</text>
+  </g>
+  
+  <g transform="translate(340, 220)">
+    <rect width="120" height="60" rx="8" fill="white" stroke="#E2E8F0" stroke-width="2"/>
+    <text x="20" y="30" font-family="system-ui" font-size="12" fill="#64748B">Features</text>
+    <text x="20" y="45" font-family="system-ui" font-size="14" fill="#1E293B" font-weight="bold">12</text>
+  </g>
+  
+  <!-- Arrow Marker -->
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+      markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#94A3B8"/>
+    </marker>
+  </defs>
+</svg> 

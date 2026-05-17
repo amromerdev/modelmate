@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="400" height="250" viewBox="0 0 400 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="400" height="250" rx="8" fill="#F8FAFC"/>
+  
+  <!-- Model Selection -->
+  <g transform="translate(20, 20)">
+    <rect width="360" height="60" rx="8" fill="white" stroke="#E2E8F0" stroke-width="2"/>
+    
+    <!-- Dropdown -->
+    <rect x="20" y="15" width="200" height="30" rx="4" fill="#F1F5F9"/>
+    <text x="40" y="35" font-family="system-ui" font-size="12" fill="#1E293B">Random Forest Classifier</text>
+    <path d="M200 30 L210 25 L210 35 Z" fill="#64748B"/>
+    
+    <!-- Train Button -->
+    <rect x="240" y="15" width="100" height="30" rx="4" fill="#60A5FA"/>
+    <text x="290" y="35" font-family="system-ui" font-size="12" fill="white" text-anchor="middle">Train Model</text>
+  </g>
+  
+  <!-- Training Progress -->
+  <g transform="translate(20, 100)">
+    <rect width="360" height="130" rx="8" fill="white" stroke="#E2E8F0" stroke-width="2"/>
+    
+    <!-- Progress Bar -->
+    <text x="20" y="30" font-family="system-ui" font-size="12" fill="#64748B">Training Progress</text>
+    <rect x="20" y="45" width="320" height="8" rx="4" fill="#E2E8F0"/>
+    <rect x="20" y="45" width="240" height="8" rx="4" fill="#60A5FA"/>
+    
+    <!-- Metrics -->
+    <text x="20" y="80" font-family="system-ui" font-size="12" fill="#64748B">Current Epoch: 45/100</text>
+    <text x="200" y="80" font-family="system-ui" font-size="12" fill="#64748B">Loss: 0.234</text>
+    
+    <!-- Mini Chart -->
+    <rect x="20" y="95" width="320" height="20" rx="4" fill="#F8FAFC"/>
+    <path d="M30 105 L80 110 L130 102 L180 108 L230 100 L280 105 L330 98" 
+          stroke="#60A5FA" 
+          stroke-width="2"
+          fill="none"/>
+  </g>
+</svg> 

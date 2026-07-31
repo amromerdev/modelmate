@@ -51,6 +51,19 @@ def test_session_not_found_in_supabase(mock_get_client, client):
     assert response.get_json()["error"] == "Session not found in Supabase"
 
 
+def test_in_memory_session_skips_supabase(make_client, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    sessions = {"s1": {"dataset_type": "classification", "dataset_name": "memory"}}
+    test_client = make_client(automl_bp, "/api/automl", config={"SESSIONS": sessions})
+
+    with patch("routes.automl.get_supabase_client") as mock_get_client:
+        response = test_client.post("/api/automl/", json={"session_id": "s1", "user_id": "u1"})
+
+    mock_get_client.assert_not_called()
+    assert response.status_code == 404
+    assert response.get_json()["error"] == "Preprocessing artifacts not found"
+
+
 @patch("routes.automl.get_supabase_client")
 def test_missing_preprocessing_artifacts(mock_get_client, client):
     mock_get_client.return_value = supabase_mock(

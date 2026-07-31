@@ -1,10 +1,9 @@
-import { getSupabase } from "./supabase"
+import { requireSupabase } from "./supabase"
 import type { Dataset, DatasetType } from "@/types/dataset"
 
 // Get all datasets for the current user
 export const getUserDatasets = async (): Promise<Dataset[]> => {
-  const supabase = getSupabase()
-  if (!supabase) throw new Error("Supabase client not initialized")
+  const supabase = requireSupabase()
 
   const { data, error } = await supabase.from("datasets").select("*").order("created_at", { ascending: false })
 
@@ -14,8 +13,7 @@ export const getUserDatasets = async (): Promise<Dataset[]> => {
 
 // Get a dataset by ID
 export const getDatasetById = async (id: string): Promise<Dataset> => {
-  const supabase = getSupabase()
-  if (!supabase) throw new Error("Supabase client not initialized")
+  const supabase = requireSupabase()
 
   const { data, error } = await supabase.from("datasets").select("*").eq("id", id).single()
 
@@ -29,8 +27,7 @@ export const uploadDatasetFile = async (
   userId: string,
   onProgress?: (progress: number) => void,
 ): Promise<{ path: string; fileFormat: string }> => {
-  const supabase = getSupabase()
-  if (!supabase) throw new Error("Supabase client not initialized")
+  const supabase = requireSupabase()
 
   // Generate a unique file path
   const fileName = `${userId}/${Date.now()}_${file.name}`
@@ -68,8 +65,7 @@ export const createDataset = async (
   filePath: string,
   userId: string,
 ): Promise<Dataset> => {
-  const supabase = getSupabase()
-  if (!supabase) throw new Error("Supabase client not initialized")
+  const supabase = requireSupabase()
 
   const { data, error } = await supabase
     .from("datasets")
@@ -105,8 +101,7 @@ export const createDataset = async (
 
 // Get dataset file URL
 export const getDatasetFileUrl = async (filePath: string): Promise<string> => {
-  const supabase = getSupabase()
-  if (!supabase) throw new Error("Supabase client not initialized")
+  const supabase = requireSupabase()
 
   const { data } = await supabase.storage.from("datasets").getPublicUrl(filePath)
   return data.publicUrl
@@ -114,8 +109,7 @@ export const getDatasetFileUrl = async (filePath: string): Promise<string> => {
 
 // Delete a dataset
 export const deleteDataset = async (datasetId: string): Promise<void> => {
-  const supabase = getSupabase()
-  if (!supabase) throw new Error("Supabase client not initialized")
+  const supabase = requireSupabase()
 
   // First, get the dataset to retrieve the file path
   const { data: dataset, error: datasetError } = await supabase

@@ -21,7 +21,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Pipeline } from "@/app/types/dashboard"
-import { getSupabase } from "@/services/supabase"
+import { requireSupabase } from "@/services/supabase"
 import { useRouter } from "next/navigation"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Bar, Line, Pie } from "react-chartjs-2"
@@ -135,8 +135,7 @@ export function PipelineHistory({ pipelines: initialPipelines, onPipelineSelect 
 
     try {
       // Fetch detailed pipeline data from Supabase
-      const supabase = getSupabase()
-      if (!supabase) throw new Error("Supabase client not initialized")
+      const supabase = requireSupabase()
 
       const { data, error } = await supabase
         .from("pipelines")

@@ -1,8 +1,6 @@
-import { getSupabase } from "./supabase"
+import { getAuthToken, requireSupabase } from "./supabase"
+import { API_URL, apiFetch } from "./http"
 import * as authAPI from "./auth-api"
-
-// API base URL
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
 
 // Error handling
 const handleApiError = (error: any) => {
@@ -35,153 +33,58 @@ export interface TrainingOptions {
 }
 
 // Dataset API functions
-export const fetchDatasets = async () => {
-  try {
-    const response = await fetch(`${API_URL}/datasets`, {
-      headers: {
-        Authorization: `Bearer ${await getAuthToken()}`,
-      },
-    })
-    if (!response.ok) {
-      throw new Error(`Failed to fetch datasets: ${response.statusText}`)
-    }
-    return response.json()
-  } catch (error) {
-    return handleApiError(error)
-  }
-}
+export const fetchDatasets = async () =>
+  apiFetch("/datasets", "Failed to fetch datasets").catch(handleApiError)
 
-export const fetchDatasetPreview = async (datasetId: string) => {
-  try {
-    const response = await fetch(`${API_URL}/datasets/preview?id=${datasetId}`, {
-      headers: {
-        Authorization: `Bearer ${await getAuthToken()}`,
-      },
-    })
-    if (!response.ok) {
-      throw new Error(`Failed to fetch dataset preview: ${response.statusText}`)
-    }
-    return response.json()
-  } catch (error) {
-    return handleApiError(error)
-  }
-}
+export const fetchDatasetPreview = async (datasetId: string) =>
+  apiFetch(`/datasets/preview?id=${datasetId}`, "Failed to fetch dataset preview").catch(handleApiError)
 
-export const fetchDatasetStats = async (datasetId: string) => {
-  try {
-    const response = await fetch(`${API_URL}/datasets/stats?id=${datasetId}`, {
-      headers: {
-        Authorization: `Bearer ${await getAuthToken()}`,
-      },
-    })
-    if (!response.ok) {
-      throw new Error(`Failed to fetch dataset stats: ${response.statusText}`)
-    }
-    return response.json()
-  } catch (error) {
-    return handleApiError(error)
-  }
-}
+export const fetchDatasetStats = async (datasetId: string) =>
+  apiFetch(`/datasets/stats?id=${datasetId}`, "Failed to fetch dataset stats").catch(handleApiError)
 
-export const fetchDatasetVisualizations = async (datasetId: string) => {
-  try {
-    const response = await fetch(`${API_URL}/datasets/visualizations?id=${datasetId}`, {
-      headers: {
-        Authorization: `Bearer ${await getAuthToken()}`,
-      },
-    })
-    if (!response.ok) {
-      throw new Error(`Failed to fetch dataset visualizations: ${response.statusText}`)
-    }
-    return response.json()
-  } catch (error) {
-    return handleApiError(error)
-  }
-}
+export const fetchDatasetVisualizations = async (datasetId: string) =>
+  apiFetch(`/datasets/visualizations?id=${datasetId}`, "Failed to fetch dataset visualizations").catch(
+    handleApiError,
+  )
 
 // Preprocessing API functions
 export const preprocessDataset = async (
   datasetName: string,
   preprocessingOptions: PreprocessingOptions,
   userId: string
-) => {
-  try {
-    const response = await fetch(`${API_URL}/preprocess`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${await getAuthToken()}`,
-      },
-      body: JSON.stringify({
-        dataset_name: datasetName,
-        preprocessing_steps: preprocessingOptions,
-        user_id: userId,
-      }),
-    })
-    if (!response.ok) {
-      throw new Error(`Failed to preprocess dataset: ${response.statusText}`)
-    }
-    return response.json()
-  } catch (error) {
-    return handleApiError(error)
-  }
-}
+) =>
+  apiFetch("/preprocess", "Failed to preprocess dataset", {
+    body: {
+      dataset_name: datasetName,
+      preprocessing_steps: preprocessingOptions,
+      user_id: userId,
+    },
+  }).catch(handleApiError)
 
 // Training API functions
-export const trainModel = async (sessionId: string, trainingOptions: TrainingOptions, userId: string) => {
-  try {
-    const response = await fetch(`${API_URL}/train/`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${await getAuthToken()}`,
-      },
-      body: JSON.stringify({
-        session_id: sessionId,
-        model_name: trainingOptions.model_name,
-        user_id: userId,
-      }),
-    })
-    if (!response.ok) {
-      throw new Error(`Failed to train model: ${response.statusText}`)
-    }
-    return response.json()
-  } catch (error) {
-    return handleApiError(error)
-  }
-}
+export const trainModel = async (sessionId: string, trainingOptions: TrainingOptions, userId: string) =>
+  apiFetch("/train/", "Failed to train model", {
+    body: {
+      session_id: sessionId,
+      model_name: trainingOptions.model_name,
+      user_id: userId,
+    },
+  }).catch(handleApiError)
 
 // Simple training API function (for easier debugging)
-export const simpleTrainModel = async (sessionId: string, modelName: string, userId: string) => {
-  try {
-    const response = await fetch(`${API_URL}/simple-train`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${await getAuthToken()}`,
-      },
-      body: JSON.stringify({
-        session_id: sessionId,
-        model_name: modelName,
-        user_id: userId,
-      }),
-    })
-    if (!response.ok) {
-      throw new Error(`Failed to train model: ${response.statusText}`)
-    }
-    return response.json()
-  } catch (error) {
-    return handleApiError(error)
-  }
-}
+export const simpleTrainModel = async (sessionId: string, modelName: string, userId: string) =>
+  apiFetch("/simple-train", "Failed to train model", {
+    body: {
+      session_id: sessionId,
+      model_name: modelName,
+      user_id: userId,
+    },
+  }).catch(handleApiError)
 
 // Pipeline API functions
 export const fetchPipelines = async (userId: string) => {
   try {
-    const supabase = getSupabase()
-    if (!supabase) throw new Error("Supabase client not initialized")
-    
-    const { data, error } = await supabase
+    const { data, error } = await requireSupabase()
       .from('pipelines')
       .select(`
         id,
@@ -216,10 +119,7 @@ export const fetchPipelines = async (userId: string) => {
 
 export const fetchPipelineMetrics = async (pipelineId: string) => {
   try {
-    const supabase = getSupabase()
-    if (!supabase) throw new Error("Supabase client not initialized")
-    
-    const { data, error } = await supabase
+    const { data, error } = await requireSupabase()
       .from('pipelines')
       .select(`
         id,
@@ -238,10 +138,7 @@ export const fetchPipelineMetrics = async (pipelineId: string) => {
 
 export const deletePipeline = async (pipelineId: string, userId: string) => {
   try {
-    const supabase = getSupabase()
-    if (!supabase) throw new Error("Supabase client not initialized")
-    
-    const { error } = await supabase
+    const { error } = await requireSupabase()
       .from('pipelines')
       .delete()
       .eq('id', pipelineId)
@@ -256,67 +153,26 @@ export const deletePipeline = async (pipelineId: string, userId: string) => {
 }
 
 // Explainability API functions
-export const fetchExplainabilityMethods = async () => {
-  try {
-    const response = await fetch(`${API_URL}/explain`, {
-      headers: {
-        Authorization: `Bearer ${await getAuthToken()}`,
-      },
-    })
-    if (!response.ok) {
-      throw new Error(`Failed to fetch explainability methods: ${response.statusText}`)
-    }
-    return response.json()
-  } catch (error) {
-    return handleApiError(error)
-  }
-}
+export const fetchExplainabilityMethods = async () =>
+  apiFetch("/explain", "Failed to fetch explainability methods").catch(handleApiError)
 
-export const fetchShapValues = async (pipelineId: string, sessionId: string, sampleCount: number = 10) => {
-  try {
-    const response = await fetch(`${API_URL}/explain/shap`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${await getAuthToken()}`,
-      },
-      body: JSON.stringify({
-        pipeline_id: pipelineId,
-        session_id: sessionId,
-        sample_count: sampleCount,
-      }),
-    })
-    if (!response.ok) {
-      throw new Error(`Failed to fetch SHAP values: ${response.statusText}`)
-    }
-    return response.json()
-  } catch (error) {
-    return handleApiError(error)
-  }
-}
+export const fetchShapValues = async (pipelineId: string, sessionId: string, sampleCount: number = 10) =>
+  apiFetch("/explain/shap", "Failed to fetch SHAP values", {
+    body: {
+      pipeline_id: pipelineId,
+      session_id: sessionId,
+      sample_count: sampleCount,
+    },
+  }).catch(handleApiError)
 
-export const fetchCounterfactuals = async (pipelineId: string, sessionId: string, instanceIndex: number = 0) => {
-  try {
-    const response = await fetch(`${API_URL}/explain/counterfactual`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${await getAuthToken()}`,
-      },
-      body: JSON.stringify({
-        pipeline_id: pipelineId,
-        session_id: sessionId,
-        instance_index: instanceIndex,
-      }),
-    })
-    if (!response.ok) {
-      throw new Error(`Failed to fetch counterfactual examples: ${response.statusText}`)
-    }
-    return response.json()
-  } catch (error) {
-    return handleApiError(error)
-  }
-}
+export const fetchCounterfactuals = async (pipelineId: string, sessionId: string, instanceIndex: number = 0) =>
+  apiFetch("/explain/counterfactual", "Failed to fetch counterfactual examples", {
+    body: {
+      pipeline_id: pipelineId,
+      session_id: sessionId,
+      instance_index: instanceIndex,
+    },
+  }).catch(handleApiError)
 
 // Helper functions for data transformation
 export const handlePreprocessingResponse = (data: any) => {
@@ -419,14 +275,6 @@ export const handleTrainingResponse = (data: any) => {
   }
 }
 
-// Authentication helper
-const getAuthToken = async () => {
-  const supabase = getSupabase()
-  if (!supabase) throw new Error("Supabase client not initialized")
-  const { data } = await supabase.auth.getSession()
-  return data.session?.access_token || ""
-}
-
 // AutoML API functions
 export const runAutoML = async (sessionId: string, userId: string, options = {}) => {
   try {
@@ -455,62 +303,32 @@ export const runAutoML = async (sessionId: string, userId: string, options = {})
       throw new Error('Cannot connect to model training server. Please ensure the backend is running.');
     }
     
+    const automlRequest = {
+      session_id: sessionId,
+      user_id: userId,
+      generations: params.generations,
+      population_size: params.population_size,
+      max_time_mins: params.max_time_mins
+    }
+    
     // Try the direct endpoint first
     console.log(`Making AutoML request to ${API_URL}/direct-automl with sessionId ${sessionId}`);
     
     try {
-      const response = await fetch(`${API_URL}/direct-automl`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${await getAuthToken()}`,
-        },
-        body: JSON.stringify({
-          session_id: sessionId,
-          user_id: userId,
-          generations: params.generations,
-          population_size: params.population_size,
-          max_time_mins: params.max_time_mins
-        }),
-      });
-      
-      if (response.ok) {
-        console.log("Direct AutoML endpoint succeeded");
-        return response.json();
-      } else {
-        console.warn(`Direct AutoML endpoint failed with status: ${response.status}. Falling back to blueprint route.`);
-      }
+      const data = await apiFetch("/direct-automl", "Direct AutoML endpoint failed", { body: automlRequest })
+      console.log("Direct AutoML endpoint succeeded");
+      return data;
     } catch (directEndpointError) {
-      console.warn("Error with direct AutoML endpoint, falling back to blueprint route:", directEndpointError);
+      console.warn("Direct AutoML endpoint failed, falling back to blueprint route:", directEndpointError);
     }
     
     // Fall back to the blueprint route
     console.log(`Falling back to AutoML blueprint route at ${API_URL}/automl with sessionId ${sessionId}`);
     
-    const response = await fetch(`${API_URL}/automl`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${await getAuthToken()}`,
-      },
-      body: JSON.stringify({
-        session_id: sessionId,
-        user_id: userId,
-        generations: params.generations,
-        population_size: params.population_size,
-        max_time_mins: params.max_time_mins
-      }),
+    return await apiFetch("/automl", "AutoML failed", {
+      body: automlRequest,
       credentials: 'include', // Add credentials for CORS
-    })
-    
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error(`AutoML API error: ${response.status} - ${errorText}`);
-      throw new Error(`AutoML failed: ${response.status} - ${errorText || 'Unknown server error'}`);
-    }
-    
-    // Parse the response and return the data
-    return response.json();
+    });
   } catch (error) {
     // Better error message based on error type
     if (error instanceof TypeError && error.message.includes('Failed to fetch')) {
@@ -555,8 +373,7 @@ export const uploadDataset = async (
   userId: string,
   onProgress?: (progress: number) => void,
 ): Promise<Dataset> => {
-  const supabase = getSupabase()
-  if (!supabase) throw new Error("Supabase client not initialized")
+  const supabase = requireSupabase()
   
   try {
     // First upload the file to Supabase Storage

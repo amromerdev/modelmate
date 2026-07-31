@@ -1,4 +1,4 @@
-import { getSupabase } from "./supabase"
+import { requireSupabase } from "./supabase"
 
 interface XaiPointsRecord {
   id?: string
@@ -36,8 +36,7 @@ export const saveXaiPoints = async (
   game_id?: string
 ): Promise<{ success: boolean; error?: string }> => {
   try {
-    const supabase = getSupabase()
-    if (!supabase) throw new Error("Supabase client not initialized")
+    const supabase = requireSupabase()
 
     // Create a record of the points earned
     const { error } = await supabase.from("xai_points").insert({
@@ -64,8 +63,7 @@ export const saveXaiPoints = async (
 // Get a user's total XAI points and badges
 export const getUserXaiProgress = async (userId: string): Promise<UserProgress | null> => {
   try {
-    const supabase = getSupabase()
-    if (!supabase) throw new Error("Supabase client not initialized")
+    const supabase = requireSupabase()
 
     // Make sure tables exist first - check if profiles table exists
     const { data: profileExists, error: checkError } = await supabase
@@ -143,8 +141,7 @@ export const getUserXaiProgress = async (userId: string): Promise<UserProgress |
 // Private helper function to update a user's total XAI points
 const updateUserXaiTotalPoints = async (userId: string, pointsToAdd: number): Promise<void> => {
   try {
-    const supabase = getSupabase()
-    if (!supabase) throw new Error("Supabase client not initialized")
+    const supabase = requireSupabase()
 
     // Get current XAI points
     const { data, error: fetchError } = await supabase

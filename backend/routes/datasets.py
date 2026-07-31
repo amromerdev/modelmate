@@ -5,6 +5,8 @@ This file contains the API routes for dataset operations.
 """
 
 import logging
+import os
+
 import pandas as pd
 import numpy as np
 from flask import Blueprint, jsonify, request
@@ -71,7 +73,6 @@ def generate_mock_data(dataset_info):
                          columns=[f"feature_{i}" for i in range(n_features)])
     
     # Save the dataframe
-    import os
     os.makedirs(os.path.dirname(dataset_info["file_path"]), exist_ok=True)
     df.to_csv(dataset_info["file_path"], index=False)
     return df
@@ -103,7 +104,7 @@ def load_dataset(dataset_name):
             df = pd.read_csv(dataset_info["file_path"])
         return df, None
     except Exception as e:
-        logger.error(f"Error loading dataset {dataset_name}: {str(e)}")
+        logger.exception("Error loading dataset %s", dataset_name)
         return None, str(e)
 
 @datasets_bp.route('/', methods=['GET'])
@@ -132,7 +133,7 @@ def get_datasets():
         return jsonify(datasets_by_category)
     
     except Exception as e:
-        logger.error(f"Error getting datasets: {str(e)}")
+        logger.exception("Error getting datasets")
         return jsonify({"error": str(e)}), 500
 
 @datasets_bp.route('/<dataset_name>', methods=['GET'])

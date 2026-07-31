@@ -101,5 +101,5 @@ def get_shap_values():
         })
         
     except Exception as e:
-        logger.error(f"Error generating SHAP values: {str(e)}")
+        logger.exception("Error generating SHAP values")
         return jsonify({"error": str(e)}), 500

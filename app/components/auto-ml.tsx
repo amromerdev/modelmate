@@ -23,6 +23,7 @@ export function AutoML({ dataset, onSelectBestModel }: AutoMLProps) {
   const [isRunning, setIsRunning] = useState(false)
   const [progress, setProgress] = useState(0)
   const [results, setResults] = useState<any[]>([])
+  const [error, setError] = useState<string | null>(null)
   const [bestModelSelected, setBestModelSelected] = useState(false)
   const [showExplanation, setShowExplanation] = useState(true)
   const [showAdvancedSettings, setShowAdvancedSettings] = useState(false)
@@ -37,7 +38,10 @@ export function AutoML({ dataset, onSelectBestModel }: AutoMLProps) {
     setIsRunning(true)
     setProgress(0)
     setResults([])
+    setError(null)
     setBestModelSelected(false)
+
+    let progressInterval: ReturnType<typeof setInterval> | undefined
 
     try {
       // Extract session ID from dataset string
@@ -47,7 +51,7 @@ export function AutoML({ dataset, onSelectBestModel }: AutoMLProps) {
       const userId = localStorage.getItem('userId') || sessionStorage.getItem('userId') || 'anonymous'
       
       // Set up progress simulation (since the backend doesn't provide real-time progress)
-      const progressInterval = setInterval(() => {
+      progressInterval = setInterval(() => {
         setProgress((prev) => {
           const newProgress = prev + 2
           if (newProgress >= 95) {
@@ -65,8 +69,6 @@ export function AutoML({ dataset, onSelectBestModel }: AutoMLProps) {
         max_time_mins: maxTimeMinutes
       })
       
-      // Clear the progress interval and set to 100%
-      clearInterval(progressInterval)
       setProgress(100)
       
       // Process the results from the API
@@ -90,30 +92,24 @@ export function AutoML({ dataset, onSelectBestModel }: AutoMLProps) {
         })
       } else {
         // Handle case where we got a response but no models
+        setError("AutoML finished without returning any models. Try increasing the time budget or number of generations.")
         toast({
           title: "AutoML Warning",
           description: "No models returned from AutoML process",
           variant: "destructive",
         })
-        
-        // Set some mock results as fallback
-        setResults([
-          { rank: 1, model: "Fallback Model", accuracy: 0.9, f1: 0.9, auc: 0.92 },
-        ])
       }
-    } catch (error) {
-      console.error("AutoML Error:", error)
+    } catch (err) {
+      console.error("AutoML Error:", err)
+      const message = err instanceof Error ? err.message : "Failed to run AutoML"
+      setError(message)
       toast({
         title: "AutoML Error",
-        description: error instanceof Error ? error.message : "Failed to run AutoML",
+        description: message,
         variant: "destructive",
       })
-      
-      // Set some mock results as fallback in case of error
-      setResults([
-        { rank: 1, model: "Fallback Model", accuracy: 0.9, f1: 0.9, auc: 0.92 },
-      ])
     } finally {
+      clearInterval(progressInterval)
       setIsRunning(false)
       setProgress(100) // Ensure progress is 100% when done
     }
@@ -334,6 +330,13 @@ export function AutoML({ dataset, onSelectBestModel }: AutoMLProps) {
                   </div>
                 )}
               </div>
+            )}
+
+            {error && !isRunning && (
+              <Alert variant="destructive">
+                <AlertTitle>AutoML failed</AlertTitle>
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
             )}
 
             {results.length > 0 && (

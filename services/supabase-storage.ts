@@ -96,8 +96,17 @@ export const createDataset = async (
   if (error) throw error
 
   // Simulate processing (in a real app, this would be handled by a backend process)
-  setTimeout(async () => {
-    await supabase.from("datasets").update({ status: "ready" }).eq("id", data.id)
+  const datasetId = data.id as string
+  setTimeout(() => {
+    supabase
+      .from("datasets")
+      .update({ status: "ready" })
+      .eq("id", datasetId)
+      .then(({ error: statusError }) => {
+        if (statusError) {
+          console.error(`Failed to mark dataset ${datasetId} as ready:`, statusError)
+        }
+      })
   }, 5000)
 
   return data as Dataset

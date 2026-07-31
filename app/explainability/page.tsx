@@ -92,10 +92,11 @@ export default function ExplainabilityPage() {
         setLoading(false)
       } catch (err) {
         console.error("Error loading explainability data:", err)
-        setError("Failed to load explainability data. Using mock data instead.")
+        const reason = err instanceof Error ? err.message : "Unknown error"
+        setError(`Failed to load explainability data (${reason}). Showing mock data instead.`)
         toast({
           title: "Error loading data",
-          description: "Using mock data for demonstration purposes.",
+          description: reason,
           variant: "destructive",
         })
         setLoading(false)
@@ -137,6 +138,11 @@ export default function ExplainabilityPage() {
         }
       } catch (err) {
         console.error("Error in handleGameComplete:", err)
+        toast({
+          title: "Error saving progress",
+          description: err instanceof Error ? err.message : "Your points were earned but couldn't be saved",
+          variant: "destructive",
+        })
       }
     } else {
       toast({
@@ -312,8 +318,15 @@ export default function ExplainabilityPage() {
                          lessonId === 'feature-importance' ? 'Feature Importantist' :
                          'XAI Student'],
                         `lesson-${lessonId}`
-                      ).catch(err => {
-                        console.error("Error saving lesson completion:", err)
+                      ).then(({ success, error: saveError }) => {
+                        if (!success) {
+                          console.error("Error saving lesson completion:", saveError)
+                          toast({
+                            title: "Error saving progress",
+                            description: "Your lesson points were earned but couldn't be saved",
+                            variant: "destructive",
+                          })
+                        }
                       })
                     }
                   }}

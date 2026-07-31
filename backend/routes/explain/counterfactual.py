@@ -150,5 +150,5 @@ def get_counterfactual_examples():
         })
         
     except Exception as e:
-        logger.error(f"Error generating counterfactual examples: {str(e)}")
+        logger.exception("Error generating counterfactual examples")
         return jsonify({"error": str(e)}), 500

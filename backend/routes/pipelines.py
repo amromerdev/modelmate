@@ -50,7 +50,7 @@ def get_pipelines():
         return jsonify(pipeline_list)
     
     except Exception as e:
-        logger.error(f"Error getting pipelines: {str(e)}")
+        logger.exception("Error getting pipelines")
         return jsonify({"error": str(e)}), 500
 
 @pipelines_bp.route('/', methods=['POST'])
@@ -81,7 +81,7 @@ def save_pipeline():
         })
     
     except Exception as e:
-        logger.error(f"Error saving pipeline: {str(e)}")
+        logger.exception("Error saving pipeline")
         return jsonify({"error": str(e)}), 500
 
 @pipelines_bp.route('/<pipeline_id>', methods=['DELETE'])
@@ -111,7 +111,7 @@ def delete_pipeline(pipeline_id):
         })
     
     except Exception as e:
-        logger.error(f"Error deleting pipeline: {str(e)}")
+        logger.exception("Error deleting pipeline")
         return jsonify({"error": str(e)}), 500
 
 @pipelines_bp.route('/predict', methods=['POST'])
@@ -177,5 +177,5 @@ def predict():
         })
         
     except Exception as e:
-        logger.error(f"Error making prediction: {str(e)}")
+        logger.exception("Error making prediction")
         return jsonify({"error": str(e)}), 500

@@ -402,8 +402,8 @@ def simple_train():
                     if all_datasets:
                         dataset_path = random.choice(all_datasets)
                         dataset_name = os.path.basename(dataset_path).replace('.csv', '')
-        except Exception as e:
-            logging.error(f"Error finding dataset: {str(e)}")
+        except Exception:
+            logging.exception("Error finding dataset")
             # Fallback to a default dataset
             dataset_path = 'datasets/finance/credit_card_fraud.csv'
             dataset_type = "classification"
@@ -462,8 +462,9 @@ def simple_train():
                     # Default to Random Forest if model not found
                     model = RandomForestRegressor(n_estimators=100, random_state=42)
             
-            # Initialize roc_data as None
+            # Initialize roc_data and auc_score as None
             roc_data = None
+            auc_score = None
             
             # Train the model with progress tracking
             model.fit(X_train_scaled, y_train)
@@ -525,8 +526,8 @@ def simple_train():
                                     },
                                 ],
                             }
-                    except Exception as e:
-                        logging.warning(f"Could not calculate ROC curve: {e}")
+                    except Exception:
+                        logging.warning("Could not calculate ROC curve", exc_info=True)
                         
                 # Add AUC score to metrics if available
                 if auc_score is not None:

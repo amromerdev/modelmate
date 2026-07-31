@@ -22,7 +22,9 @@ from sklearn.metrics import (
     accuracy_score, precision_score, recall_score, f1_score,
     mean_squared_error, r2_score, confusion_matrix, classification_report
 )
-from services.supabase_client import get_supabase_client
+from services.artifacts import artifact_dir, is_valid_id
+from services.auth import current_user_id, require_auth
+from services.supabase_client import get_supabase_client, session_owner
 # Configure logging
 logger = logging.getLogger(__name__)
 # Create blueprint
@@ -97,6 +99,7 @@ def evaluate_regression_model(model, X_test, y_test):
         "feature_importance": feature_importance
     }
 @training_bp.route('/', methods=['POST', 'OPTIONS'])
+@require_auth
 def train_model():
     """Train a machine learning model"""
     if request.method == 'OPTIONS':
@@ -106,31 +109,36 @@ def train_model():
         data = request.get_json()
         session_id = data.get("session_id")
         model_name = data.get("model_name")
-        user_id = data.get("user_id")
+        user_id = current_user_id()
         
         if not session_id or not model_name:
             return jsonify({"error": "Session ID and model name are required"}), 400
         
-        if not user_id:
-            return jsonify({"error": "User ID is required"}), 400
+        if not is_valid_id(session_id):
+            return jsonify({"error": "Invalid session ID"}), 400
         
         # Try to get session info from Supabase
         session = None
         try:
             supabase = get_supabase_client()
-            response = supabase.table('sessions').select('*').eq('id', session_id).execute()
+            response = supabase.table('sessions').select('*').eq('id', session_id).eq('user_id', user_id).execute()
             
             if response.data and len(response.data) > 0:
                 session = response.data[0]
                 dataset_type = session["dataset_type"]
             else:
+                # The session may belong to somebody else
+                owner = session_owner(session_id)
+                if owner and owner != user_id:
+                    return jsonify({"error": "Session not found"}), 404
+                
                 # If not found in Supabase, check in-memory storage
                 if 'SESSIONS' in current_app.config and session_id in current_app.config['SESSIONS']:
                     session = current_app.config['SESSIONS'][session_id]
                     dataset_type = session.get("dataset_type", "classification")
                 else:
                     # Try to load from local metadata file as last resort
-                    preprocessing_dir = f"artifacts/preprocessing/{session_id}"
+                    preprocessing_dir = artifact_dir("preprocessing", session_id)
                     metadata_path = f"{preprocessing_dir}/metadata.json"
                     
                     if os.path.exists(metadata_path):
@@ -246,7 +254,7 @@ def train_model():
         pipeline_id = str(uuid.uuid4())
         
         # Save the model
-        model_dir = f"artifacts/models/{pipeline_id}"
+        model_dir = artifact_dir("models", pipeline_id)
         os.makedirs(model_dir, exist_ok=True)
         joblib.dump(model, f"{model_dir}/model.joblib")
         

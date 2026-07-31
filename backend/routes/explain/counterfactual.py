@@ -10,7 +10,9 @@ import joblib
 import os
 import json
 from flask import Blueprint, jsonify, request, current_app
-from services.supabase_client import get_supabase_client
+from services.artifacts import artifact_dir, is_valid_id
+from services.auth import current_user_id, require_auth
+from services.supabase_client import get_supabase_client, pipeline_owner, session_owner
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -19,6 +21,7 @@ logger = logging.getLogger(__name__)
 counterfactual_bp = Blueprint('counterfactual', __name__)
 
 @counterfactual_bp.route('/', methods=['POST'])
+@require_auth
 def get_counterfactual_examples():
     """Get counterfactual examples for a trained model"""
     try:
@@ -30,15 +33,25 @@ def get_counterfactual_examples():
         if not pipeline_id or not session_id:
             return jsonify({"error": "Pipeline ID and session ID are required"}), 400
         
+        if not is_valid_id(pipeline_id) or not is_valid_id(session_id):
+            return jsonify({"error": "Invalid pipeline ID or session ID"}), 400
+        
+        if not isinstance(instance_index, int) or instance_index < 0:
+            return jsonify({"error": "Instance index must be a non-negative integer"}), 400
+        
+        user_id = current_user_id()
+        if pipeline_owner(pipeline_id) != user_id or session_owner(session_id) != user_id:
+            return jsonify({"error": "Pipeline not found"}), 404
+        
         # Load the model
-        model_path = f"artifacts/models/{pipeline_id}/model.joblib"
+        model_path = os.path.join(artifact_dir("models", pipeline_id), "model.joblib")
         if not os.path.exists(model_path):
             return jsonify({"error": "Model not found"}), 404
         
         model = joblib.load(model_path)
         
         # Load preprocessing artifacts
-        preprocessing_dir = f"artifacts/preprocessing/{session_id}"
+        preprocessing_dir = artifact_dir("preprocessing", session_id)
         if not os.path.exists(preprocessing_dir):
             return jsonify({"error": "Preprocessing artifacts not found"}), 404
         

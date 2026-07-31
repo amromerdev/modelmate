@@ -43,21 +43,27 @@ export interface DatasetVisualization {
 }
 
 /**
+ * Build the Authorization header for the internal API routes.
+ */
+export async function getAuthHeaders(): Promise<Record<string, string>> {
+  const supabase = getSupabase();
+  if (!supabase) throw new Error('Supabase client not initialized');
+
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    throw new Error('No active session');
+  }
+
+  return { Authorization: `Bearer ${session.access_token}` };
+}
+
+/**
  * Fetch all datasets from the API
  */
 export async function fetchDatasets(): Promise<Dataset[]> {
   try {
-    const supabase = getSupabase();
-    const { data: { session } } = await supabase.auth.getSession();
-    
-    if (!session) {
-      throw new Error('No active session');
-    }
-
     const response = await fetch('/api/datasets', {
-      headers: {
-        'Authorization': `Bearer ${session.access_token}`
-      }
+      headers: await getAuthHeaders()
     });
     
     if (!response.ok) {
@@ -96,7 +102,9 @@ export async function fetchDatasetById(id: string): Promise<Dataset> {
  */
 export async function getDatasetPreview(dataset: Dataset, limit: number = 5): Promise<DatasetPreview> {
   try {
-    const response = await fetch(`/api/datasets/preview?path=${encodeURIComponent(dataset.file_path)}&limit=${limit}`);
+    const response = await fetch(`/api/datasets/preview?path=${encodeURIComponent(dataset.file_path)}&limit=${limit}`, {
+      headers: await getAuthHeaders()
+    });
     
     if (!response.ok) {
       throw new Error(`Failed to fetch dataset preview: ${response.statusText}`);
@@ -114,7 +122,9 @@ export async function getDatasetPreview(dataset: Dataset, limit: number = 5): Pr
  */
 export async function getDatasetStats(dataset: Dataset): Promise<DatasetStats> {
   try {
-    const response = await fetch(`/api/datasets/stats?path=${encodeURIComponent(dataset.file_path)}`);
+    const response = await fetch(`/api/datasets/stats?path=${encodeURIComponent(dataset.file_path)}`, {
+      headers: await getAuthHeaders()
+    });
     
     if (!response.ok) {
       throw new Error(`Failed to fetch dataset stats: ${response.statusText}`);
@@ -132,7 +142,9 @@ export async function getDatasetStats(dataset: Dataset): Promise<DatasetStats> {
  */
 export async function getDatasetVisualizations(dataset: Dataset): Promise<DatasetVisualization[]> {
   try {
-    const response = await fetch(`/api/datasets/visualizations?filePath=${encodeURIComponent(dataset.file_path)}`);
+    const response = await fetch(`/api/datasets/visualizations?filePath=${encodeURIComponent(dataset.file_path)}`, {
+      headers: await getAuthHeaders()
+    });
     
     if (!response.ok) {
       throw new Error(`Failed to fetch dataset visualizations: ${response.statusText}`);

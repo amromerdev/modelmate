@@ -103,13 +103,22 @@ Create a `.env` file inside `backend/`:
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+# Comma separated origins allowed to call the API (defaults to localhost:3000)
+ALLOWED_ORIGINS=http://localhost:3000
 ```
+
+Every `/api/*` route requires the caller's Supabase access token in an
+`Authorization: Bearer <token>` header; the acting user is taken from that
+token rather than from the request body.
 
 Start the backend:
 
 ```bash
 python app.py
+# Set FLASK_DEBUG=1 only for local debugging: the Werkzeug debugger allows
+# remote code execution and must stay off everywhere else.
 # Server runs at http://localhost:5000
 ```
 

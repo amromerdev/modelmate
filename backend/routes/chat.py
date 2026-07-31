@@ -7,6 +7,7 @@ This file contains the API routes for the ModelMate Assistant chat.
 import logging
 from flask import Blueprint, jsonify, request
 
+from services.auth import current_user_id, require_auth
 from services.supabase_client import get_supabase_client
 
 # Configure logging
@@ -16,13 +17,14 @@ logger = logging.getLogger(__name__)
 chat_bp = Blueprint('chat', __name__)
 
 @chat_bp.route('/', methods=['POST'])
+@require_auth
 def chat():
     """Simple chat endpoint for the ModelMate Assistant"""
     data = request.json
     message = data.get("message", "")
     session_id = data.get("session_id")
     pipeline_id = data.get("pipeline_id")
-    user_id = data.get("user_id")
+    user_id = current_user_id()
     
     # Simple rule-based responses
     if "hello" in message.lower() or "hi" in message.lower():
@@ -35,7 +37,7 @@ def chat():
         try:
             # Get session info from Supabase
             supabase = get_supabase_client()
-            session_response = supabase.table('sessions').select('*').eq('id', session_id).execute()
+            session_response = supabase.table('sessions').select('*').eq('id', session_id).eq('user_id', user_id).execute()
             
             if session_response.data and len(session_response.data) > 0:
                 session = session_response.data[0]
@@ -50,7 +52,7 @@ def chat():
         try:
             # Get pipeline info from Supabase
             supabase = get_supabase_client()
-            pipeline_response = supabase.table('pipelines').select('*').eq('id', pipeline_id).execute()
+            pipeline_response = supabase.table('pipelines').select('*').eq('id', pipeline_id).eq('user_id', user_id).execute()
             
             if pipeline_response.data and len(pipeline_response.data) > 0:
                 pipeline = pipeline_response.data[0]

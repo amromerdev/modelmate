@@ -17,6 +17,7 @@ from sklearn.pipeline import Pipeline
 import joblib
 import os
 import json
+from services.auth import current_user_id, require_auth
 from services.supabase_client import get_supabase_client
 from routes.datasets import get_dataset_info, load_dataset
 # Configure logging
@@ -26,18 +27,16 @@ preprocessing_bp = Blueprint('preprocessing', __name__)
 # Create directory for storing preprocessing artifacts
 os.makedirs("artifacts/preprocessing", exist_ok=True)
 @preprocessing_bp.route('/', methods=['POST'])
+@require_auth
 def preprocess_dataset():
     """Preprocess a dataset"""
     data = request.json
     dataset_name = data.get("dataset_name")
     preprocessing_steps = data.get("preprocessing_steps", {})
-    user_id = data.get("user_id")
+    user_id = current_user_id()
     
     if not dataset_name:
         return jsonify({"error": "Dataset name is required"}), 400
-    
-    if not user_id:
-        return jsonify({"error": "User ID is required"}), 400
     
     df, error = load_dataset(dataset_name)
     if error:

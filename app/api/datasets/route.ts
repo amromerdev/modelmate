@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
-import { getSupabase } from '@/services/supabase';
+import { requireUser } from '@/lib/api-auth';
 
 export interface DatasetInfo {
   id: string;
@@ -16,25 +16,9 @@ export interface DatasetInfo {
 
 export async function GET(request: NextRequest) {
   try {
-    // Check authentication
-    const supabase = getSupabase();
-    if (!supabase) {
-      return NextResponse.json({ error: 'Supabase client not initialized' }, { status: 500 });
-    }
-    
-    // Get the authorization header
-    const authHeader = request.headers.get('Authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return NextResponse.json({ error: 'Missing or invalid authorization header' }, { status: 401 });
-    }
-
-    // Extract the token
-    const token = authHeader.split(' ')[1];
-    
-    // Verify the token
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    if (error || !user) {
-      return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
+    const auth = await requireUser(request);
+    if ('response' in auth) {
+      return auth.response;
     }
 
     const datasetsDir = path.join(process.cwd(), 'backend', 'datasets');

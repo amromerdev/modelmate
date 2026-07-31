@@ -12,6 +12,8 @@ from flask import Blueprint, jsonify, request
 import joblib
 import pandas as pd
 
+from services.artifacts import artifact_dir, is_valid_id
+from services.auth import current_user_id, require_auth
 from services.supabase_client import get_supabase_client
 from routes.datasets import get_dataset_info
 
@@ -22,12 +24,10 @@ logger = logging.getLogger(__name__)
 pipelines_bp = Blueprint('pipelines', __name__)
 
 @pipelines_bp.route('/', methods=['GET'])
+@require_auth
 def get_pipelines():
     """Get all saved pipelines for a user"""
-    user_id = request.args.get('user_id')
-    
-    if not user_id:
-        return jsonify({"error": "User ID is required"}), 400
+    user_id = current_user_id()
     
     try:
         # Get pipelines from Supabase
@@ -54,18 +54,19 @@ def get_pipelines():
         return jsonify({"error": str(e)}), 500
 
 @pipelines_bp.route('/', methods=['POST'])
+@require_auth
 def save_pipeline():
     """Save a pipeline with a custom name"""
     data = request.json
     pipeline_id = data.get("pipeline_id")
     pipeline_name = data.get("name")
-    user_id = data.get("user_id")
+    user_id = current_user_id()
     
     if not pipeline_id or not pipeline_name:
         return jsonify({"error": "Pipeline ID and name are required"}), 400
     
-    if not user_id:
-        return jsonify({"error": "User ID is required"}), 400
+    if not is_valid_id(pipeline_id):
+        return jsonify({"error": "Invalid pipeline ID"}), 400
     
     try:
         # Update the pipeline name in Supabase
@@ -85,12 +86,13 @@ def save_pipeline():
         return jsonify({"error": str(e)}), 500
 
 @pipelines_bp.route('/<pipeline_id>', methods=['DELETE'])
+@require_auth
 def delete_pipeline(pipeline_id):
     """Delete a saved pipeline"""
-    user_id = request.args.get('user_id')
+    user_id = current_user_id()
     
-    if not user_id:
-        return jsonify({"error": "User ID is required"}), 400
+    if not is_valid_id(pipeline_id):
+        return jsonify({"error": "Invalid pipeline ID"}), 400
     
     try:
         # Delete the pipeline from Supabase
@@ -101,7 +103,7 @@ def delete_pipeline(pipeline_id):
             return jsonify({"error": "Pipeline not found or you don't have permission to delete it"}), 404
         
         # Delete model artifacts
-        model_dir = f"artifacts/models/{pipeline_id}"
+        model_dir = artifact_dir("models", pipeline_id)
         if os.path.exists(model_dir):
             import shutil
             shutil.rmtree(model_dir)
@@ -115,18 +117,22 @@ def delete_pipeline(pipeline_id):
         return jsonify({"error": str(e)}), 500
 
 @pipelines_bp.route('/predict', methods=['POST'])
+@require_auth
 def predict():
     """Make predictions using a trained model"""
     data = request.json
     pipeline_id = data.get("pipeline_id")
     input_data = data.get("data")
-    user_id = data.get("user_id")
+    user_id = current_user_id()
     
     if not pipeline_id or not input_data:
         return jsonify({"error": "Pipeline ID and input data are required"}), 400
     
-    if not user_id:
-        return jsonify({"error": "User ID is required"}), 400
+    if not is_valid_id(pipeline_id):
+        return jsonify({"error": "Invalid pipeline ID"}), 400
+    
+    if not isinstance(input_data, dict):
+        return jsonify({"error": "Input data must be an object of feature values"}), 400
     
     try:
         # Get pipeline info from Supabase
@@ -147,9 +153,12 @@ def predict():
         
         session = session_response.data[0]
         
+        if not is_valid_id(session_id):
+            return jsonify({"error": "Invalid session ID"}), 400
+        
         # Load model and preprocessor
-        model_path = f"artifacts/models/{pipeline_id}/model.joblib"
-        preprocessor_path = f"artifacts/preprocessing/{session_id}/preprocessor.joblib"
+        model_path = os.path.join(artifact_dir("models", pipeline_id), "model.joblib")
+        preprocessor_path = os.path.join(artifact_dir("preprocessing", session_id), "preprocessor.joblib")
         
         if not os.path.exists(model_path) or not os.path.exists(preprocessor_path):
             return jsonify({"error": "Model or preprocessor artifacts not found"}), 404

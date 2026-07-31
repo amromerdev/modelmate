@@ -1,10 +1,9 @@
-import { getSupabase } from "./supabase"
+import { requireSupabase } from "./supabase"
 
 // Authentication API functions
 export const updatePassword = async (currentPassword: string, newPassword: string) => {
   try {
-    const supabase = getSupabase()
-    if (!supabase) throw new Error("Supabase client not initialized")
+    const supabase = requireSupabase()
     
     // First verify the current password by attempting to sign in
     // Get the current user email
@@ -41,8 +40,7 @@ export const updatePassword = async (currentPassword: string, newPassword: strin
 
 export const deleteAccount = async () => {
   try {
-    const supabase = getSupabase()
-    if (!supabase) throw new Error("Supabase client not initialized")
+    const supabase = requireSupabase()
     
     // Get current user
     const { data: userData } = await supabase.auth.getUser()

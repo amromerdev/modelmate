@@ -28,6 +28,19 @@ export const getSupabase = () => {
   return supabaseInstance
 }
 
+// Get the client or fail loudly — most callers cannot do anything without it
+export const requireSupabase = () => {
+  const supabase = getSupabase()
+  if (!supabase) throw new Error("Supabase client not initialized")
+  return supabase
+}
+
+// Access token of the current session, or an empty string when signed out
+export const getAuthToken = async () => {
+  const { data } = await requireSupabase().auth.getSession()
+  return data.session?.access_token || ""
+}
+
 // Create a server-side client (for server components and API routes)
 export const createServerSupabaseClient = () => {
   const serverSupabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || ""

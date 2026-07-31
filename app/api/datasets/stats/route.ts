@@ -1,44 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-import fs from 'fs';
-import path from 'path';
-import { parse } from 'csv-parse/sync';
+import { readDatasetFromRequest } from '@/lib/dataset-csv';
 
 export async function GET(request: NextRequest) {
   try {
-    const searchParams = request.nextUrl.searchParams;
-    const filePath = searchParams.get('path');
+    const { dataset, error } = readDatasetFromRequest(request);
+    if (error) return error;
 
-    if (!filePath) {
-      return NextResponse.json(
-        { error: 'File path is required' },
-        { status: 400 }
-      );
-    }
+    const { records, columns } = dataset;
 
-    // Construct the absolute path to the dataset
-    const absolutePath = path.join(process.cwd(), filePath);
-    
-    // Check if the file exists
-    if (!fs.existsSync(absolutePath)) {
-      return NextResponse.json(
-        { error: 'Dataset file not found' },
-        { status: 404 }
-      );
-    }
-
-    // Read the file
-    const fileContent = fs.readFileSync(absolutePath, 'utf-8');
-    
-    // Parse the CSV
-    const records = parse(fileContent, {
-      columns: true,
-      skip_empty_lines: true,
-      trim: true,
-    });
-
-    // Get the columns
-    const columns = Object.keys(records[0] || {});
-    
     // Calculate statistics
     const numericStats: Record<string, any> = {};
     const categoricalStats: Record<string, any> = {};

@@ -5,10 +5,12 @@ This file contains the API routes for dataset operations.
 """
 
 import logging
+import os
 import pandas as pd
 import numpy as np
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify
 from services.supabase_client import get_supabase_client
+from utils.responses import handle_route_errors
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -71,7 +73,6 @@ def generate_mock_data(dataset_info):
                          columns=[f"feature_{i}" for i in range(n_features)])
     
     # Save the dataframe
-    import os
     os.makedirs(os.path.dirname(dataset_info["file_path"]), exist_ok=True)
     df.to_csv(dataset_info["file_path"], index=False)
     return df
@@ -107,35 +108,28 @@ def load_dataset(dataset_name):
         return None, str(e)
 
 @datasets_bp.route('/', methods=['GET'])
+@handle_route_errors("getting datasets", logger)
 def get_datasets():
     """Get all available datasets"""
-    try:
-        supabase = get_supabase_client()
-        
-        # Query the datasets table
-        response = supabase.table('datasets').select('*').execute()
-        
-        # Organize datasets by category
-        datasets_by_category = {}
-        for dataset in response.data:
-            category = dataset['category']
-            if category not in datasets_by_category:
-                datasets_by_category[category] = []
-            
-            datasets_by_category[category].append({
-                'name': dataset['name'],
-                'description': dataset['description'],
-                'type': dataset['type'],
-                'file_path': dataset['file_path']
-            })
-        
-        return jsonify(datasets_by_category)
+    supabase = get_supabase_client()
     
-    except Exception as e:
-        logger.error(f"Error getting datasets: {str(e)}")
-        return jsonify({"error": str(e)}), 500
+    # Query the datasets table
+    response = supabase.table('datasets').select('*').execute()
+    
+    # Organize datasets by category
+    datasets_by_category = {}
+    for dataset in response.data:
+        datasets_by_category.setdefault(dataset['category'], []).append({
+            'name': dataset['name'],
+            'description': dataset['description'],
+            'type': dataset['type'],
+            'file_path': dataset['file_path']
+        })
+    
+    return jsonify(datasets_by_category)
 
 @datasets_bp.route('/<dataset_name>', methods=['GET'])
+@handle_route_errors("getting dataset", logger)
 def get_dataset(dataset_name):
     """Get a specific dataset by name"""
     dataset_info = get_dataset_info(dataset_name)

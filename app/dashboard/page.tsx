@@ -46,7 +46,6 @@ import {
 import { Bar, Scatter, Pie, Line } from "react-chartjs-2"
 import { motion, AnimatePresence } from "framer-motion"
 import { Login } from "../components/login"
-import { Register } from "../components/register"
 import { PipelineHistory } from "../components/pipeline-history"
 import { CodeSnippet } from "../components/code-snippet"
 import { AutoML } from "../components/auto-ml"

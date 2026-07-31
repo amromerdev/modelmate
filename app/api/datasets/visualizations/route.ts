@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import fs from 'fs';
-import path from 'path';
-import { parse } from 'csv-parse/sync';
+import { readDatasetFromRequest, splitColumnsByType } from '@/lib/dataset-csv';
 
 interface DataPoint {
   [key: string]: string | number;
@@ -15,46 +13,11 @@ interface Visualization {
 
 export async function GET(request: NextRequest) {
   try {
-    const searchParams = request.nextUrl.searchParams;
-    const filePath = searchParams.get('filePath');
+    const { dataset, error } = readDatasetFromRequest(request, 'filePath');
+    if (error) return error;
 
-    if (!filePath) {
-      return NextResponse.json(
-        { error: 'File path is required' },
-        { status: 400 }
-      );
-    }
-
-    const absolutePath = path.join(process.cwd(), filePath);
-    if (!fs.existsSync(absolutePath)) {
-      return NextResponse.json(
-        { error: 'File not found' },
-        { status: 404 }
-      );
-    }
-
-    const fileContent = fs.readFileSync(absolutePath, 'utf-8');
-    const records: DataPoint[] = parse(fileContent, {
-      columns: true,
-      skip_empty_lines: true
-    });
-
-    const numericColumns: string[] = [];
-    const categoricalColumns: string[] = [];
-
-    // Identify column types
-    if (records.length > 0) {
-      Object.keys(records[0]).forEach((column: string) => {
-        const isNumeric = records.every((record: DataPoint) => 
-          !isNaN(Number(record[column]))
-        );
-        if (isNumeric) {
-          numericColumns.push(column);
-        } else {
-          categoricalColumns.push(column);
-        }
-      });
-    }
+    const records: DataPoint[] = dataset.records;
+    const { numericColumns, categoricalColumns } = splitColumnsByType(dataset);
 
     const visualizations: Visualization[] = [];
 

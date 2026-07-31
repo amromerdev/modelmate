@@ -172,7 +172,7 @@ def predict():
             probabilities = model.predict_proba(X_processed)[0].tolist()
         
         return jsonify({
-            "prediction": prediction.item() if isinstance(prediction, np.ndarray) else prediction,
+            "prediction": prediction.item() if isinstance(prediction, (np.ndarray, np.generic)) else prediction,
             "probabilities": probabilities
         })
         

@@ -5,6 +5,8 @@ This file contains the API routes for dataset operations.
 """
 
 import logging
+import os
+
 import pandas as pd
 import numpy as np
 from flask import Blueprint, jsonify, request
@@ -71,7 +73,6 @@ def generate_mock_data(dataset_info):
                          columns=[f"feature_{i}" for i in range(n_features)])
     
     # Save the dataframe
-    import os
     os.makedirs(os.path.dirname(dataset_info["file_path"]), exist_ok=True)
     df.to_csv(dataset_info["file_path"], index=False)
     return df

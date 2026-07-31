@@ -36,6 +36,30 @@ class SupabaseClient:
 def get_supabase_client() -> Client:
     return SupabaseClient.get_instance()
 
+# Helper function to look up the owner of a record
+def _owner_of(table, record_id):
+    """Return the user_id owning a record, or None when it cannot be determined."""
+    try:
+        client = get_supabase_client()
+        response = client.table(table).select('user_id').eq('id', record_id).execute()
+        if response.data and len(response.data) > 0:
+            return response.data[0].get('user_id')
+        return None
+    except Exception as e:
+        print(f"Error retrieving owner of {table} {record_id}: {str(e)}")
+        return None
+
+
+def session_owner(session_id):
+    """Return the user_id owning a session, or None when unknown."""
+    return _owner_of('sessions', session_id)
+
+
+def pipeline_owner(pipeline_id):
+    """Return the user_id owning a pipeline, or None when unknown."""
+    return _owner_of('pipelines', pipeline_id)
+
+
 # Helper function to save session data to Supabase
 def save_session_to_supabase(session_data):
     """Save session data to Supabase"""

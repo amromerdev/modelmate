@@ -21,7 +21,9 @@ import seaborn as sns
 import time
 import json
 
-from services.supabase_client import get_supabase_client
+from services.artifacts import artifact_dir, is_valid_id
+from services.auth import current_user_id, require_auth
+from services.supabase_client import get_supabase_client, session_owner
 from routes.training import evaluate_classification_model, evaluate_regression_model
 
 # Configure logging
@@ -31,11 +33,12 @@ logger = logging.getLogger(__name__)
 automl_bp = Blueprint('automl', __name__)
 
 @automl_bp.route('/', methods=['POST'])
+@require_auth
 def run_automl():
     """Run AutoML to find the best model"""
     data = request.json
     session_id = data.get("session_id")
-    user_id = data.get("user_id")
+    user_id = current_user_id()
     # Optional parameters for TPOT
     generations = data.get("generations", 5)
     population_size = data.get("population_size", 20)
@@ -44,8 +47,12 @@ def run_automl():
     if not session_id:
         return jsonify({"error": "Session ID is required"}), 400
     
-    if not user_id:
-        return jsonify({"error": "User ID is required"}), 400
+    if not is_valid_id(session_id):
+        return jsonify({"error": "Invalid session ID"}), 400
+    
+    owner = session_owner(session_id)
+    if owner and owner != user_id:
+        return jsonify({"error": "Session not found"}), 404
     
     # Get session info from in-memory storage or Supabase
     session = None
@@ -58,7 +65,7 @@ def run_automl():
     if not session:
         try:
             supabase = get_supabase_client()
-            response = supabase.table('sessions').select('*').eq('id', session_id).execute()
+            response = supabase.table('sessions').select('*').eq('id', session_id).eq('user_id', user_id).execute()
             
             if not response.data or len(response.data) == 0:
                 return jsonify({"error": "Session not found in Supabase"}), 404
@@ -70,7 +77,7 @@ def run_automl():
     
     # If still no session, check if preprocessing artifacts exist
     if not session:
-        preprocessing_dir = f"artifacts/preprocessing/{session_id}"
+        preprocessing_dir = artifact_dir("preprocessing", session_id)
         if os.path.exists(preprocessing_dir):
             # Try to load metadata if it exists
             metadata_path = f"{preprocessing_dir}/metadata.json"
@@ -97,7 +104,7 @@ def run_automl():
     
     try:
         # Load preprocessing artifacts
-        preprocessing_dir = f"artifacts/preprocessing/{session_id}"
+        preprocessing_dir = artifact_dir("preprocessing", session_id)
         
         if not os.path.exists(preprocessing_dir):
             return jsonify({"error": "Preprocessing artifacts not found"}), 404
@@ -130,7 +137,7 @@ def run_automl():
             problem_type_detail = "regression"
         
         # Create directory for AutoML artifacts
-        automl_dir = f"artifacts/automl/{session_id}"
+        automl_dir = artifact_dir("automl", session_id)
         os.makedirs(automl_dir, exist_ok=True)
         
         start_time = time.time()
@@ -295,7 +302,7 @@ def run_automl():
             pipeline_id = str(uuid.uuid4())
             
             # Save the model
-            model_dir = f"artifacts/models/{pipeline_id}"
+            model_dir = artifact_dir("models", pipeline_id)
             os.makedirs(model_dir, exist_ok=True)
             joblib.dump(best_model, f"{model_dir}/model.joblib")
             

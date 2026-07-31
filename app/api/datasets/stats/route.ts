@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
-import path from 'path';
 import { parse } from 'csv-parse/sync';
+import { requireUser, resolveDatasetPath } from '@/lib/api-auth';
 
 export async function GET(request: NextRequest) {
   try {
+    const auth = await requireUser(request);
+    if ('response' in auth) {
+      return auth.response;
+    }
+
     const searchParams = request.nextUrl.searchParams;
     const filePath = searchParams.get('path');
 
@@ -15,11 +20,8 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Construct the absolute path to the dataset
-    const absolutePath = path.join(process.cwd(), filePath);
-    
-    // Check if the file exists
-    if (!fs.existsSync(absolutePath)) {
+    const absolutePath = resolveDatasetPath(filePath);
+    if (!absolutePath) {
       return NextResponse.json(
         { error: 'Dataset file not found' },
         { status: 404 }

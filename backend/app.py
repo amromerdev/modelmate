@@ -21,6 +21,8 @@ from routes.automl import automl_bp
 from routes.pipelines import pipelines_bp
 from routes.chat import chat_bp
 from routes.explain import explain_bp
+from services.artifacts import artifact_dir, is_valid_id
+from services.auth import current_user_id, require_auth
 import uuid
 # Configure logging
 logging.basicConfig(
@@ -36,10 +38,19 @@ app = Flask(__name__)
 app.url_map.strict_slashes = False
 app.config['CORS_HEADERS'] = 'Content-Type'
 
-# Configure CORS
+# Configure CORS. Allowed origins come from ALLOWED_ORIGINS (comma separated)
+# and fall back to the local development frontend.
+ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
+    ).split(",")
+    if origin.strip()
+]
+
 CORS(app, resources={
     r"/api/*": {
-        "origins": ["http://localhost:3000", "http://127.0.0.1:3000"],
+        "origins": ALLOWED_ORIGINS,
         "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
         "allow_headers": ["Content-Type", "Authorization"],
         "supports_credentials": True,
@@ -133,16 +144,7 @@ PIPELINES = {}
 # Make SESSIONS available to all routes
 app.config['SESSIONS'] = SESSIONS
 
-# Add OPTIONS handler for all routes
-@app.after_request
-def after_request(response):
-    if request.method == 'OPTIONS':
-        response = app.make_default_options_response()
-    response.headers.add('Access-Control-Allow-Origin', 'http://localhost:3000')
-    response.headers.add('Access-Control-Allow-Headers', 'Content-Type,Authorization')
-    response.headers.add('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS')
-    response.headers.add('Access-Control-Allow-Credentials', 'true')
-    return response
+# CORS headers are handled by flask-cors using ALLOWED_ORIGINS
 
 @app.route('/')
 def index():
@@ -162,6 +164,7 @@ def index():
     })
 
 @app.route('/api/code-snippets/<snippet_type>', methods=['GET'])
+@require_auth
 def get_code_snippet(snippet_type):
     """Get a code snippet for a specific task"""
     snippets = {
@@ -300,6 +303,7 @@ tpot.export('tpot_best_model.py')
     })
 
 @app.route('/api/chat', methods=['POST'])
+@require_auth
 def chat():
     """Simple chat endpoint for the ModelMate Assistant"""
     data = request.json
@@ -335,6 +339,7 @@ def chat():
 
 # Add direct route for training to bypass any blueprint issues
 @app.route('/api/simple-train', methods=['POST', 'OPTIONS'])
+@require_auth
 def simple_train():
     """Simple direct route for training without complex session handling"""
     if request.method == 'OPTIONS':
@@ -344,10 +349,13 @@ def simple_train():
         data = request.get_json()
         session_id = data.get("session_id")
         model_name = data.get("model_name")
-        user_id = data.get("user_id")
+        user_id = current_user_id()
         
-        if not session_id or not model_name or not user_id:
-            return jsonify({"error": "Missing required parameters (session_id, model_name, user_id)"}), 400
+        if not session_id or not model_name:
+            return jsonify({"error": "Missing required parameters (session_id, model_name)"}), 400
+        
+        if not is_valid_id(session_id):
+            return jsonify({"error": "Invalid session ID"}), 400
         
         # Load dataset and preprocess
         # For this demo, we'll use a random dataset from the datasets folder
@@ -658,7 +666,7 @@ def simple_train():
             }
             
             # Save model and artifacts to a unique directory
-            model_dir = f"artifacts/models/{pipeline_id}"
+            model_dir = artifact_dir("models", pipeline_id)
             os.makedirs(model_dir, exist_ok=True)
             
             # Save model and metadata
@@ -707,6 +715,7 @@ def simple_train():
 
 # Add direct route for AutoML to bypass any blueprint issues
 @app.route('/api/direct-automl', methods=['POST', 'OPTIONS'])
+@require_auth
 def direct_automl():
     """Direct route for AutoML without complex blueprint routing"""
     if request.method == 'OPTIONS':
@@ -715,7 +724,7 @@ def direct_automl():
     try:
         data = request.get_json()
         session_id = data.get("session_id")
-        user_id = data.get("user_id")
+        user_id = current_user_id()
         # Optional parameters for TPOT
         generations = data.get("generations", 5)
         population_size = data.get("population_size", 20)
@@ -723,9 +732,6 @@ def direct_automl():
         
         if not session_id:
             return jsonify({"error": "Session ID is required"}), 400
-        
-        if not user_id:
-            return jsonify({"error": "User ID is required"}), 400
         
         # For demo purposes, return a mock successful response
         return jsonify({
@@ -761,4 +767,7 @@ def direct_automl():
         return jsonify({"error": str(e)}), 500
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    # The Werkzeug debugger exposes an interactive console that allows remote
+    # code execution, so it stays off unless explicitly enabled locally.
+    debug = os.getenv("FLASK_DEBUG", "").lower() in ("1", "true", "yes")
+    app.run(debug=debug, port=int(os.getenv("PORT", "5000")))

@@ -24,7 +24,9 @@ This guide provides instructions for setting up and running the Model-Mate appli
    Create a `.env` file with the following variables:
    ```
    NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
    SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+   ALLOWED_ORIGINS=http://localhost:3000
    ```
 
 4. Run the backend server:

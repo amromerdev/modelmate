@@ -61,6 +61,7 @@ import { getSupabase } from "@/services/supabase"
 import { useToast } from "@/components/ui/use-toast"
 import zoomPlugin from 'chartjs-plugin-zoom'
 import { handlePreprocessingResponse, handleTrainingResponse, preprocessDataset, trainModel, simpleTrainModel } from '@/services/api'
+import { getAuthHeaders } from '@/services/dataset'
 
 import {
   User,
@@ -314,7 +315,9 @@ export default function ModelMate() {
       }
 
       // Fetch dataset preview
-      const previewResponse = await fetch(`/api/datasets/preview?path=${selectedDatasetObj.file_path}&limit=5`);
+      const previewResponse = await fetch(`/api/datasets/preview?path=${encodeURIComponent(selectedDatasetObj.file_path)}&limit=5`, {
+        headers: await getAuthHeaders(),
+      });
       if (!previewResponse.ok) {
         throw new Error('Failed to fetch dataset preview');
       }
@@ -322,7 +325,9 @@ export default function ModelMate() {
       setDataPreview(previewData.rows.map((row: any, index: number) => ({ id: index + 1, ...row })));
 
       // Fetch dataset stats
-      const statsResponse = await fetch(`/api/datasets/stats?path=${selectedDatasetObj.file_path}`);
+      const statsResponse = await fetch(`/api/datasets/stats?path=${encodeURIComponent(selectedDatasetObj.file_path)}`, {
+        headers: await getAuthHeaders(),
+      });
       if (!statsResponse.ok) {
         throw new Error('Failed to fetch dataset stats');
       }
@@ -368,7 +373,9 @@ export default function ModelMate() {
       setDatasetAlerts(alerts);
 
       // Fetch dataset visualizations
-      const visualizationsResponse = await fetch(`/api/datasets/visualizations?filePath=${selectedDatasetObj.file_path}`);
+      const visualizationsResponse = await fetch(`/api/datasets/visualizations?filePath=${encodeURIComponent(selectedDatasetObj.file_path)}`, {
+        headers: await getAuthHeaders(),
+      });
       if (!visualizationsResponse.ok) {
         throw new Error('Failed to fetch dataset visualizations');
       }
@@ -439,14 +446,18 @@ export default function ModelMate() {
       }
       
       // Fetch dataset stats for preprocessing
-      const statsResponse = await fetch(`/api/datasets/stats?path=${dataset.file_path}`)
+      const statsResponse = await fetch(`/api/datasets/stats?path=${encodeURIComponent(dataset.file_path)}`, {
+        headers: await getAuthHeaders(),
+      })
       if (!statsResponse.ok) {
         throw new Error('Failed to fetch dataset stats')
       }
       const statsData = await statsResponse.json()
       
       // Fetch dataset visualizations for preprocessing
-      const vizResponse = await fetch(`/api/datasets/visualizations?filePath=${dataset.file_path}`)
+      const vizResponse = await fetch(`/api/datasets/visualizations?filePath=${encodeURIComponent(dataset.file_path)}`, {
+        headers: await getAuthHeaders(),
+      })
       if (!vizResponse.ok) {
         throw new Error('Failed to fetch dataset visualizations')
       }

@@ -5,9 +5,11 @@ This file contains the API routes for dataset operations.
 """
 
 import logging
+import os
 import pandas as pd
 import numpy as np
 from flask import Blueprint, jsonify, request
+from services.auth import require_auth
 from services.supabase_client import get_supabase_client
 
 # Configure logging
@@ -71,7 +73,6 @@ def generate_mock_data(dataset_info):
                          columns=[f"feature_{i}" for i in range(n_features)])
     
     # Save the dataframe
-    import os
     os.makedirs(os.path.dirname(dataset_info["file_path"]), exist_ok=True)
     df.to_csv(dataset_info["file_path"], index=False)
     return df
@@ -107,6 +108,7 @@ def load_dataset(dataset_name):
         return None, str(e)
 
 @datasets_bp.route('/', methods=['GET'])
+@require_auth
 def get_datasets():
     """Get all available datasets"""
     try:
@@ -136,6 +138,7 @@ def get_datasets():
         return jsonify({"error": str(e)}), 500
 
 @datasets_bp.route('/<dataset_name>', methods=['GET'])
+@require_auth
 def get_dataset(dataset_name):
     """Get a specific dataset by name"""
     dataset_info = get_dataset_info(dataset_name)

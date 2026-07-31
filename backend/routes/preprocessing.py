@@ -120,6 +120,7 @@ def preprocess_dataset():
             json.dump(metadata, f)
         
         # Store session data in Supabase
+        session_warning = None
         try:
             supabase = get_supabase_client()
             session_data = {
@@ -136,11 +137,11 @@ def preprocess_dataset():
             response = supabase.table('sessions').insert(session_data).execute()
             
             if hasattr(response, 'error') and response.error:
-                logger.error(f"Error storing session in Supabase: {response.error}")
-                # Continue even if Supabase storage fails, as we have local storage
+                logger.error("Error storing session in Supabase: %s", response.error)
+                session_warning = str(response.error)
         except Exception as e:
-            logger.error(f"Error storing session in Supabase: {str(e)}")
-            # Continue even if Supabase storage fails, as we have local storage
+            logger.exception("Error storing session in Supabase")
+            session_warning = str(e)
         
         # Also store session in memory for fallback
         from flask import current_app
@@ -156,12 +157,18 @@ def preprocess_dataset():
                 "target_name": target_column if target_column in df.columns else None
             }
         
-        return jsonify({
+        # The session is still usable via local artifacts, but the caller needs to know
+        # persistence failed so it can warn the user instead of hitting "Session not found" later
+        result = {
             "session_id": session_id,
             "message": "Dataset preprocessed successfully",
             "metadata": metadata
-        })
+        }
+        if session_warning:
+            result["warning"] = f"Session could not be saved to the database: {session_warning}"
+        
+        return jsonify(result)
         
     except Exception as e:
-        logger.error(f"Error preprocessing dataset: {str(e)}")
+        logger.exception("Error preprocessing dataset")
         return jsonify({"error": str(e)}), 500

@@ -1,6 +1,25 @@
 import { getSupabase } from './supabase';
 import { DatasetInfo } from '@/app/api/datasets/route';
 
+// Pull the server-provided message out of a failed response so the real cause
+// reaches the caller instead of a bare status line
+async function extractErrorMessage(response: Response): Promise<string> {
+  const body = await response.text().catch(() => "");
+
+  if (body) {
+    try {
+      const parsed = JSON.parse(body);
+      if (typeof parsed?.error === "string") return parsed.error;
+      if (typeof parsed?.message === "string") return parsed.message;
+    } catch {
+      return body;
+    }
+    return body;
+  }
+
+  return response.statusText || `HTTP ${response.status}`;
+}
+
 export interface Dataset extends DatasetInfo {
   user_id?: string;
   is_custom?: boolean;
@@ -61,7 +80,7 @@ export async function fetchDatasets(): Promise<Dataset[]> {
     });
     
     if (!response.ok) {
-      throw new Error(`Failed to fetch datasets: ${response.statusText}`);
+      throw new Error(`Failed to fetch datasets: ${await extractErrorMessage(response)}`);
     }
     
     const data = await response.json();
@@ -99,7 +118,7 @@ export async function getDatasetPreview(dataset: Dataset, limit: number = 5): Pr
     const response = await fetch(`/api/datasets/preview?path=${encodeURIComponent(dataset.file_path)}&limit=${limit}`);
     
     if (!response.ok) {
-      throw new Error(`Failed to fetch dataset preview: ${response.statusText}`);
+      throw new Error(`Failed to fetch dataset preview: ${await extractErrorMessage(response)}`);
     }
     
     return await response.json();
@@ -117,7 +136,7 @@ export async function getDatasetStats(dataset: Dataset): Promise<DatasetStats> {
     const response = await fetch(`/api/datasets/stats?path=${encodeURIComponent(dataset.file_path)}`);
     
     if (!response.ok) {
-      throw new Error(`Failed to fetch dataset stats: ${response.statusText}`);
+      throw new Error(`Failed to fetch dataset stats: ${await extractErrorMessage(response)}`);
     }
     
     return await response.json();
@@ -135,7 +154,7 @@ export async function getDatasetVisualizations(dataset: Dataset): Promise<Datase
     const response = await fetch(`/api/datasets/visualizations?filePath=${encodeURIComponent(dataset.file_path)}`);
     
     if (!response.ok) {
-      throw new Error(`Failed to fetch dataset visualizations: ${response.statusText}`);
+      throw new Error(`Failed to fetch dataset visualizations: ${await extractErrorMessage(response)}`);
     }
     
     const data = await response.json();

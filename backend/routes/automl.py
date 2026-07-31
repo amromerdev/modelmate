@@ -9,7 +9,7 @@ import uuid
 import numpy as np
 import os
 import pandas as pd
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request
 import joblib
 from tpot import TPOTClassifier, TPOTRegressor
 from sklearn.metrics import (
@@ -51,8 +51,8 @@ def run_automl():
     session = None
     
     # Try to get from application config (in-memory)
-    if hasattr(request.app, 'config') and 'SESSIONS' in request.app.config and session_id in request.app.config['SESSIONS']:
-        session = request.app.config['SESSIONS'][session_id]
+    if session_id in current_app.config.get('SESSIONS', {}):
+        session = current_app.config['SESSIONS'][session_id]
     
     # If not in memory, try getting from Supabase
     if not session:
@@ -64,8 +64,8 @@ def run_automl():
                 return jsonify({"error": "Session not found in Supabase"}), 404
             
             session = response.data[0]
-        except Exception as e:
-            logger.error(f"Error getting session from Supabase: {str(e)}")
+        except Exception:
+            logger.exception("Error getting session from Supabase")
             # Continue and try to load from local files
     
     # If still no session, check if preprocessing artifacts exist
@@ -78,8 +78,8 @@ def run_automl():
                 try:
                     with open(metadata_path, 'r') as f:
                         session = json.load(f)
-                except Exception as e:
-                    logger.error(f"Error loading metadata: {str(e)}")
+                except Exception:
+                    logger.exception("Error loading metadata for session %s", session_id)
             
             # If still no session, create minimal session info
             if not session:
@@ -114,8 +114,8 @@ def run_automl():
             try:
                 with open(feature_names_path, 'r') as f:
                     feature_names = json.load(f)
-            except Exception as e:
-                logger.error(f"Error loading feature names: {str(e)}")
+            except Exception:
+                logger.exception("Error loading feature names for session %s", session_id)
         
         # Determine problem type by checking unique values in y
         if dataset_type in ["classification", "image classification"]:
@@ -219,8 +219,8 @@ def run_automl():
                                 },
                             ],
                         }
-                    except Exception as e:
-                        logger.error(f"Error calculating ROC curve: {str(e)}")
+                    except Exception:
+                        logger.exception("Error calculating ROC curve")
             else:
                 # Regression metrics
                 metrics = {
@@ -411,9 +411,9 @@ def run_automl():
                 response = supabase.table('pipelines').insert(pipeline_data).execute()
                 
                 if hasattr(response, 'error') and response.error:
-                    logger.error(f"Error storing pipeline in Supabase: {response.error}")
-            except Exception as e:
-                logger.error(f"Error storing pipeline in Supabase: {str(e)}")
+                    logger.error("Error storing pipeline in Supabase: %s", response.error)
+            except Exception:
+                logger.exception("Error storing pipeline in Supabase")
                 # Continue without Supabase storage
             
             # Format response with all the visualization data
@@ -435,9 +435,9 @@ def run_automl():
             })
             
         except Exception as e:
-            logger.error(f"Error running AutoML: {str(e)}")
+            logger.exception("Error running AutoML")
             return jsonify({"error": str(e)}), 500
             
     except Exception as e:
-        logger.error(f"Error loading preprocessing artifacts: {str(e)}")
+        logger.exception("Error loading preprocessing artifacts")
         return jsonify({"error": str(e)}), 500

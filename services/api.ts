@@ -5,9 +5,28 @@ import * as authAPI from "./auth-api"
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
 
 // Error handling
-const handleApiError = (error: any) => {
+const handleApiError = (error: unknown): never => {
   console.error("API Error:", error)
   throw error
+}
+
+// Pull the server-provided message out of a failed response so the real cause
+// reaches the caller instead of a bare status line
+const extractErrorMessage = async (response: Response): Promise<string> => {
+  const body = await response.text().catch(() => "")
+
+  if (body) {
+    try {
+      const parsed = JSON.parse(body)
+      if (typeof parsed?.error === "string") return parsed.error
+      if (typeof parsed?.message === "string") return parsed.message
+    } catch {
+      return body
+    }
+    return body
+  }
+
+  return response.statusText || `HTTP ${response.status}`
 }
 
 // Types
@@ -43,7 +62,7 @@ export const fetchDatasets = async () => {
       },
     })
     if (!response.ok) {
-      throw new Error(`Failed to fetch datasets: ${response.statusText}`)
+      throw new Error(`Failed to fetch datasets: ${await extractErrorMessage(response)}`)
     }
     return response.json()
   } catch (error) {
@@ -59,7 +78,7 @@ export const fetchDatasetPreview = async (datasetId: string) => {
       },
     })
     if (!response.ok) {
-      throw new Error(`Failed to fetch dataset preview: ${response.statusText}`)
+      throw new Error(`Failed to fetch dataset preview: ${await extractErrorMessage(response)}`)
     }
     return response.json()
   } catch (error) {
@@ -75,7 +94,7 @@ export const fetchDatasetStats = async (datasetId: string) => {
       },
     })
     if (!response.ok) {
-      throw new Error(`Failed to fetch dataset stats: ${response.statusText}`)
+      throw new Error(`Failed to fetch dataset stats: ${await extractErrorMessage(response)}`)
     }
     return response.json()
   } catch (error) {
@@ -91,7 +110,7 @@ export const fetchDatasetVisualizations = async (datasetId: string) => {
       },
     })
     if (!response.ok) {
-      throw new Error(`Failed to fetch dataset visualizations: ${response.statusText}`)
+      throw new Error(`Failed to fetch dataset visualizations: ${await extractErrorMessage(response)}`)
     }
     return response.json()
   } catch (error) {
@@ -119,7 +138,7 @@ export const preprocessDataset = async (
       }),
     })
     if (!response.ok) {
-      throw new Error(`Failed to preprocess dataset: ${response.statusText}`)
+      throw new Error(`Failed to preprocess dataset: ${await extractErrorMessage(response)}`)
     }
     return response.json()
   } catch (error) {
@@ -143,7 +162,7 @@ export const trainModel = async (sessionId: string, trainingOptions: TrainingOpt
       }),
     })
     if (!response.ok) {
-      throw new Error(`Failed to train model: ${response.statusText}`)
+      throw new Error(`Failed to train model: ${await extractErrorMessage(response)}`)
     }
     return response.json()
   } catch (error) {
@@ -167,7 +186,7 @@ export const simpleTrainModel = async (sessionId: string, modelName: string, use
       }),
     })
     if (!response.ok) {
-      throw new Error(`Failed to train model: ${response.statusText}`)
+      throw new Error(`Failed to train model: ${await extractErrorMessage(response)}`)
     }
     return response.json()
   } catch (error) {
@@ -264,7 +283,7 @@ export const fetchExplainabilityMethods = async () => {
       },
     })
     if (!response.ok) {
-      throw new Error(`Failed to fetch explainability methods: ${response.statusText}`)
+      throw new Error(`Failed to fetch explainability methods: ${await extractErrorMessage(response)}`)
     }
     return response.json()
   } catch (error) {
@@ -287,7 +306,7 @@ export const fetchShapValues = async (pipelineId: string, sessionId: string, sam
       }),
     })
     if (!response.ok) {
-      throw new Error(`Failed to fetch SHAP values: ${response.statusText}`)
+      throw new Error(`Failed to fetch SHAP values: ${await extractErrorMessage(response)}`)
     }
     return response.json()
   } catch (error) {
@@ -310,7 +329,7 @@ export const fetchCounterfactuals = async (pipelineId: string, sessionId: string
       }),
     })
     if (!response.ok) {
-      throw new Error(`Failed to fetch counterfactual examples: ${response.statusText}`)
+      throw new Error(`Failed to fetch counterfactual examples: ${await extractErrorMessage(response)}`)
     }
     return response.json()
   } catch (error) {
@@ -599,9 +618,17 @@ export const uploadDataset = async (
     if (error) throw error
     
     // Simulate processing (in a real app, this would be handled by a backend process)
-    setTimeout(async () => {
-      const datasetId = (data as any).id
-      await supabase.from("datasets").update({ status: "ready" }).eq("id", datasetId)
+    const datasetId = (data as { id: string }).id
+    setTimeout(() => {
+      supabase
+        .from("datasets")
+        .update({ status: "ready" })
+        .eq("id", datasetId)
+        .then(({ error: statusError }) => {
+          if (statusError) {
+            console.error(`Failed to mark dataset ${datasetId} as ready:`, statusError)
+          }
+        })
     }, 5000)
     
     return data as unknown as Dataset

@@ -633,8 +633,8 @@ export default function ModelMate() {
     } catch (error) {
       console.error("Error training model:", error);
       toast({
-        title: "Error",
-        description: "Failed to train the model. Please try again.",
+        title: "Error training model",
+        description: error instanceof Error ? error.message : "Failed to train the model. Please try again.",
         variant: "destructive",
       });
     }

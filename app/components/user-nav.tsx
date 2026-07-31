@@ -13,11 +13,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useAuth } from "@/app/auth/auth-context"
+import { useToast } from "@/hooks/use-toast"
 import { LogOut, Settings } from "lucide-react"
 
 export function UserNav() {
   const router = useRouter()
   const { user, signOut } = useAuth()
+  const { toast } = useToast()
 
   if (!user) {
     return null
@@ -30,6 +32,11 @@ export function UserNav() {
       router.push("/login")
     } catch (error) {
       console.error("Error signing out:", error)
+      toast({
+        title: "Sign out failed",
+        description: error instanceof Error ? error.message : "Could not sign you out. Please try again.",
+        variant: "destructive",
+      })
     }
   }
 

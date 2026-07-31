@@ -3,13 +3,15 @@ Supabase Client Service
 -----------------------
 This module provides a Supabase client instance for database operations.
 """
+import logging
 import os
-import json
 from supabase import create_client, Client
 from dotenv import load_dotenv
 
 # Load environment variables
 load_dotenv()
+
+logger = logging.getLogger(__name__)
 
 class SupabaseClient:
     _instance: Client | None = None
@@ -44,12 +46,12 @@ def save_session_to_supabase(session_data):
         response = client.table('sessions').insert(session_data).execute()
         
         if hasattr(response, 'error') and response.error:
-            print(f"Error storing session in Supabase: {response.error}")
+            logger.error("Error storing session in Supabase: %s", response.error)
             return False
         
         return True
-    except Exception as e:
-        print(f"Error storing session in Supabase: {str(e)}")
+    except Exception:
+        logger.exception("Error storing session in Supabase")
         return False
 
 # Helper function to save pipeline data to Supabase
@@ -60,12 +62,12 @@ def save_pipeline_to_supabase(pipeline_data):
         response = client.table('pipelines').insert(pipeline_data).execute()
         
         if hasattr(response, 'error') and response.error:
-            print(f"Error storing pipeline in Supabase: {response.error}")
+            logger.error("Error storing pipeline in Supabase: %s", response.error)
             return False
         
         return True
-    except Exception as e:
-        print(f"Error storing pipeline in Supabase: {str(e)}")
+    except Exception:
+        logger.exception("Error storing pipeline in Supabase")
         return False
 
 # Helper function to get session data from Supabase
@@ -76,15 +78,15 @@ def get_session_from_supabase(session_id):
         response = client.table('sessions').select('*').eq('id', session_id).execute()
         
         if hasattr(response, 'error') and response.error:
-            print(f"Error retrieving session from Supabase: {response.error}")
+            logger.error("Error retrieving session from Supabase: %s", response.error)
             return None
         
         if not response.data or len(response.data) == 0:
             return None
         
         return response.data[0]
-    except Exception as e:
-        print(f"Error retrieving session from Supabase: {str(e)}")
+    except Exception:
+        logger.exception("Error retrieving session from Supabase")
         return None
 
 # Helper function to get pipeline data from Supabase
@@ -95,13 +97,13 @@ def get_pipeline_from_supabase(pipeline_id):
         response = client.table('pipelines').select('*').eq('id', pipeline_id).execute()
         
         if hasattr(response, 'error') and response.error:
-            print(f"Error retrieving pipeline from Supabase: {response.error}")
+            logger.error("Error retrieving pipeline from Supabase: %s", response.error)
             return None
         
         if not response.data or len(response.data) == 0:
             return None
         
         return response.data[0]
-    except Exception as e:
-        print(f"Error retrieving pipeline from Supabase: {str(e)}")
+    except Exception:
+        logger.exception("Error retrieving pipeline from Supabase")
         return None

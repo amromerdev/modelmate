@@ -29,6 +29,20 @@ logger = logging.getLogger(__name__)
 training_bp = Blueprint('training', __name__)
 # Create directory for storing model artifacts
 os.makedirs("artifacts/models", exist_ok=True)
+def store_pipeline(pipeline_data):
+    """Persist a pipeline record, returning an error message on failure"""
+    try:
+        supabase = get_supabase_client()
+        response = supabase.table('pipelines').insert(pipeline_data).execute()
+    except Exception as e:
+        logger.exception("Error storing pipeline in Supabase")
+        return str(e)
+
+    if hasattr(response, 'error') and response.error:
+        logger.error("Error storing pipeline in Supabase: %s", response.error)
+        return str(response.error)
+
+    return None
 def get_model_class(model_name, problem_type):
     """Get the appropriate model class based on name and problem type"""
     model_map = {
@@ -149,7 +163,7 @@ def train_model():
                     else:
                         return jsonify({"error": "Session not found"}), 404
         except Exception as e:
-            logger.error(f"Error retrieving session from Supabase: {str(e)}")
+            logger.exception("Error retrieving session from Supabase")
             # Check in-memory storage as fallback
             if 'SESSIONS' in current_app.config and session_id in current_app.config['SESSIONS']:
                 session = current_app.config['SESSIONS'][session_id]
@@ -192,11 +206,9 @@ def train_model():
                 "evaluation_metrics": evaluation["metrics"]
             }
             
-            response = supabase.table('pipelines').insert(pipeline_data).execute()
-            
-            if hasattr(response, 'error') and response.error:
-                logger.error(f"Error storing pipeline in Supabase: {response.error}")
-                return jsonify({"error": f"Database error: {response.error}"}), 500
+            store_error = store_pipeline(pipeline_data)
+            if store_error:
+                return jsonify({"error": f"Database error: {store_error}"}), 500
             
             return jsonify({
                 "pipeline_id": pipeline_id,
@@ -261,11 +273,9 @@ def train_model():
             "evaluation_metrics": evaluation["metrics"]
         }
         
-        response = supabase.table('pipelines').insert(pipeline_data).execute()
-        
-        if hasattr(response, 'error') and response.error:
-            logger.error(f"Error storing pipeline in Supabase: {response.error}")
-            return jsonify({"error": f"Database error: {response.error}"}), 500
+        store_error = store_pipeline(pipeline_data)
+        if store_error:
+            return jsonify({"error": f"Database error: {store_error}"}), 500
         
         return jsonify({
             "pipeline_id": pipeline_id,
@@ -275,5 +285,5 @@ def train_model():
         })
             
     except Exception as e:
-        logger.error(f"Error training model: {str(e)}")
+        logger.exception("Error training model")
         return jsonify({"error": str(e)}), 500

@@ -43,8 +43,8 @@ def chat():
                 
                 if "dataset" in message.lower():
                     return jsonify({"response": f"You're working with the {dataset_name} dataset. This dataset is suitable for {session.get('dataset_type', 'unknown')} tasks."})
-        except Exception as e:
-            logger.error(f"Error getting session info: {str(e)}")
+        except Exception:
+            logger.exception("Error getting session info for session %s", session_id)
     
     if pipeline_id:
         try:
@@ -60,8 +60,8 @@ def chat():
                     metrics = pipeline.get("evaluation_metrics", {})
                     metrics_text = ", ".join([f"{k}: {v:.2f}" for k, v in metrics.items()])
                     return jsonify({"response": f"Your {model_name} model achieved the following metrics: {metrics_text}"})
-        except Exception as e:
-            logger.error(f"Error getting pipeline info: {str(e)}")
+        except Exception:
+            logger.exception("Error getting pipeline info for pipeline %s", pipeline_id)
     
     # Default response
     return jsonify({"response": "I'm not sure how to answer that. Could you provide more context or ask about a specific aspect of your machine learning pipeline?"})

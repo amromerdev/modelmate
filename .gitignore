@@ -63,3 +63,6 @@ Thumbs.db
 # Build artifacts / archives
 *.zip
 artifacts/
+# Python test/coverage artifacts
+.coverage
+.pytest_cache/

@@ -212,7 +212,7 @@ def train_model():
         
         # Get the appropriate model
         model = get_model_class(model_name, problem_type)
-        if not model:
+        if model is None:
             return jsonify({"error": f"Model {model_name} not supported for {problem_type}"}), 400
         
         # Load preprocessing artifacts

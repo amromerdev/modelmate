@@ -9,7 +9,7 @@ import uuid
 import numpy as np
 import os
 import pandas as pd
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request
 import joblib
 from tpot import TPOTClassifier, TPOTRegressor
 from sklearn.metrics import (
@@ -51,8 +51,8 @@ def run_automl():
     session = None
     
     # Try to get from application config (in-memory)
-    if hasattr(request.app, 'config') and 'SESSIONS' in request.app.config and session_id in request.app.config['SESSIONS']:
-        session = request.app.config['SESSIONS'][session_id]
+    if 'SESSIONS' in current_app.config and session_id in current_app.config['SESSIONS']:
+        session = current_app.config['SESSIONS'][session_id]
     
     # If not in memory, try getting from Supabase
     if not session:
